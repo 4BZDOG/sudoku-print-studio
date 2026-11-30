@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Printable A4 Sudoku Studio</title>
+  <style id="pageRuleStyle">
+    @page {
+      size: A4 portrait;
+      margin: 14mm 10mm 12mm;
+    }
+  </style>
+  <style>
+    :root {
+      --bg-desk: #e9edf2;
+      --bg-paper: #ffffff;
+      --ink-black: #111111;
+      --ink-muted: #555555;
+      --ink-light: #777777;
+      --accent: #1e40af;
+      --accent-hover: #1d4ed8;
+      --border-ui: #d1d5db;
+      --user-digit: #2563eb;
+      --conflict-fg: #dc2626;
+      --conflict-bg: #fef2f2;
+      --solved-fg: #047857;
+      --solved-bg: #ecfdf5;
+      --hl-peer: #f3f6fb;
+      --hl-match: #dbeafe;
+
+      /* Default: Universal Safe (Fits both A4 297mm and US Letter 279.4mm with 0 cutoffs) */
+      --paper-w: 210mm;
+      --paper-h: 297mm;
+      --screen-pad-top: 14mm;
+      --screen-pad-bottom: 14mm;
+      --layout-h: 244mm;
+      --card-h: 119mm;
+      --grid-2up-size: 115mm;
+      --grid-1up-size: 154mm;
+      --key-grid-size: 58mm;
+    }
+
+    body.paper-a4full {
+      --paper-w: 210mm;
+      --paper-h: 297mm;
+      --screen-pad-top: 16mm;
+      --screen-pad-bottom: 16mm;
+      --layout-h: 260mm;
+      --card-h: 127mm;
+      --grid-2up-size: 122mm;
+      --grid-1up-size: 166mm;
+      --key-grid-size: 62mm;
+    }
+
+    body.paper-letter {
+      --paper-w: 215.9mm;
+      --paper-h: 279.4mm;
+      --screen-pad-top: 14mm;
+      --screen-pad-bottom: 14mm;
+      --layout-h: 244mm;
+      --card-h: 119mm;
+      --grid-2up-size: 115mm;
+      --grid-1up-size: 154mm;
+      --key-grid-size: 58mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-desk);
+      color: var(--ink-black);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ================= TOOLBAR (SCREEN ONLY) ================= */
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-ui);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .toolbar {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 10px 16px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      margin-right: 4px;
+      color: var(--ink-black);
+    }
+
+    label.ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"].toolbar-text {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 500;
+      padding: 5px 9px;
+      border: 1px solid var(--border-ui);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink-black);
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 62px;
+      text-align: center;
+    }
+
+    input[type="text"].toolbar-text {
+      width: 148px;
+    }
+
+    .checkbox-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: #374151;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-ctrl.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .checkbox-ctrl input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    button.btn {
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-ui);
+      background: #fff;
+      color: #1f2937;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    button.btn:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+
+    button.btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    button.btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button.btn.active {
+      background: #eff6ff;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .print-tip {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 2px 16px 9px;
+      font-size: 0.79rem;
+      color: #4b5563;
+      line-height: 1.45;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .print-tip strong {
+      color: #111827;
+    }
+
+    /* ================= PROGRESS BANNER & QUICK NAV ================= */
+    .progress-banner {
+      background: #ffffff;
+      border: 1px solid var(--border-ui);
+      border-radius: 10px;
+      padding: 28px 36px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .progress-bar-track {
+      width: 240px;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px auto 0;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s ease-out;
+    }
+
+    .quick-nav {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-ui);
+      border-radius: 999px;
+      padding: 6px 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .quick-nav.visible {
+      display: inline-flex;
+    }
+
+    .quick-nav button {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-ui);
+      background: #ffffff;
+      color: #1f2937;
+      cursor: pointer;
+    }
+
+    .quick-nav button:hover {
+      background: #f3f4f6;
+    }
+
+    /* ================= PAPER PREVIEW ================= */
+    .sheets-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 16px 64px;
+    }
+
+    .sheet {
+      width: var(--paper-w);
+      min-height: var(--paper-h);
+      padding: var(--screen-pad-top) 12mm var(--screen-pad-bottom);
+      background: var(--bg-paper);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sheet-badge {
+      position: absolute;
+      top: 5mm;
+      right: 12mm;
+      font-size: 8.5pt;
+      color: #9ca3af;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .custom-tag {
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 1mm;
+    }
+
+    .solved-pill {
+      display: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: var(--solved-fg);
+      background: var(--solved-bg);
+      border: 1px solid #a7f3d0;
+    }
+
+    .solved-pill.visible {
+      display: inline-block;
+    }
+
+    /* ================= 1-UP LAYOUT (1 PUZZLE PER PAGE) ================= */
+    .layout-1up {
+      height: var(--layout-h);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-1up {
+      width: var(--grid-1up-size);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1.5pt solid var(--ink-black);
+      padding-bottom: 3mm;
+    }
+
+    .header-1up h1 {
+      margin: 0;
+      font-size: 24pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 10pt;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .diff-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border: 1.2pt solid var(--ink-black);
+      border-radius: 999px;
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-black);
+    }
+
+    .grid-1up {
+      width: var(--grid-1up-size);
+      height: var(--grid-1up-size);
+    }
+
+    .footer-1up {
+      width: var(--grid-1up-size);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8mm;
+      border-top: 0.75pt solid #cccccc;
+      padding-top: 4mm;
+    }
+
+    .instructions-box {
+      flex: 1;
+    }
+
+    .instructions-box h2 {
+      margin: 0 0 1.5mm;
+      font-size: 10pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .instructions-box p {
+      margin: 0;
+      font-size: 9.5pt;
+      line-height: 1.45;
+      color: #333333;
+    }
+
+    .solve-tracker-1up {
+      width: 46mm;
+      display: flex;
+      flex-direction: column;
+      gap: 4.5mm;
+      font-size: 9pt;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding-top: 1mm;
+    }
+
+    .write-line {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .write-line .line {
+      flex: 1;
+      border-bottom: 0.6pt solid #999999;
+      height: 3.5mm;
+    }
+
+    /* ================= 2-UP LAYOUT ================= */
+    .layout-2up {
+      height: var(--layout-h);
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .layout-2up.single-card {
+      height: auto;
+      justify-content: flex-start;
+    }
+
+    .card-2up {
+      height: var(--card-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8mm;
+    }
+
+    .card-2up-sidebar {
+      flex: 1;
+      max-width: 58mm;
+      height: var(--grid-2up-size);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 0.5mm 0;
+    }
+
+    .card-2up-header {
+      border-bottom: 1.4pt solid var(--ink-black);
+      padding-bottom: 2.5mm;
+      margin-bottom: 3.5mm;
+    }
+
+    .card-2up-header h2 {
+      margin: 0 0 2mm;
+      font-size: 18pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .card-2up-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 8.8pt;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .card-2up-meta .diff-pill {
+      font-size: 7.8pt;
+      padding: 1.5px 7px;
+    }
+
+    .card-2up-id-line {
+      width: 100%;
+      font-size: 8pt;
+      color: var(--ink-light);
+      font-weight: 600;
+      margin-top: 1.2mm;
+    }
+
+    .card-2up-rules {
+      border-left: 1.5pt solid #d1d5db;
+      padding-left: 3mm;
+    }
+
+    .card-2up-rules h3 {
+      margin: 0 0 1.2mm;
+      font-size: 8.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-black);
+    }
+
+    .card-2up-rules p {
+      margin: 0;
+      font-size: 8.5pt;
+      line-height: 1.45;
+      color: #374151;
+    }
+
+    .sidebar-notes {
+      border-top: 0.6pt solid #d1d5db;
+      padding-top: 3mm;
+      display: flex;
+      flex-direction: column;
+      gap: 3.5mm;
+      font-size: 8.2pt;
+      font-weight: 600;
+      color: var(--ink-light);
+    }
+
+    .grid-2up {
+      width: var(--grid-2up-size);
+      height: var(--grid-2up-size);
+      flex-shrink: 0;
+    }
+
+    .cut-divider {
+      width: 100%;
+      height: 0;
+      border-top: 0.75pt dashed #b0b7c3;
+      position: relative;
+      margin: 0;
+    }
+
+    .cut-divider::after {
+      content: "\2702\FE0E";
+      position: absolute;
+      left: 0;
+      top: -6.5pt;
+      font-size: 9pt;
+      color: #9ca3af;
+      background: #ffffff;
+      padding-right: 5px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ================= TEACHER ANSWER KEY SHEET (6 PER PAGE) ================= */
+    .layout-key {
+      height: auto;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .key-sheet-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1.4pt solid var(--ink-black);
+      padding-bottom: 2.5mm;
+      margin-bottom: 5mm;
+    }
+
+    .key-sheet-header h2 {
+      margin: 0;
+      font-size: 15pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .key-sheet-header span {
+      font-size: 8.8pt;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .key-grid-6up {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6mm 10mm;
+      align-items: start;
+      justify-items: center;
+    }
+
+    .key-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.8mm;
+    }
+
+    .key-card-title {
+      width: var(--key-grid-size);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 8.2pt;
+      font-weight: 700;
+      color: var(--ink-black);
+    }
+
+    .key-card-title span.sub {
+      font-size: 7.5pt;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .grid-key {
+      width: var(--key-grid-size);
+      height: var(--key-grid-size);
+      border-width: 1.4pt !important;
+    }
+
+    .grid-key .cell {
+      font-size: 9.5pt;
+    }
+
+    .grid-key .box-line-v1,
+    .grid-key .box-line-v2 {
+      border-left-width: 1.2pt;
+      transform: translateX(-0.6pt);
+    }
+
+    .grid-key .box-line-h1,
+    .grid-key .box-line-h2 {
+      border-top-width: 1.2pt;
+      transform: translateY(-0.6pt);
+    }
+
+    /* Blank spacer sheet (auto height so it never spills onto a 2nd blank page) */
+    .layout-blank-spacer {
+      height: auto;
+      padding: 45mm 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b0b7c3;
+      font-size: 9pt;
+      font-style: italic;
+    }
+
+    /* ================= SUDOKU GRID & UNIFORM CELLS ================= */
+    .sudoku-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-rows: repeat(9, minmax(0, 1fr));
+      border: 2pt solid var(--ink-black);
+      background: #ffffff;
+      user-select: none;
+    }
+
+    .cell {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-right: 0.5pt solid #888888;
+      border-bottom: 0.5pt solid #888888;
+      position: relative;
+    }
+
+    .cell.col-8 { border-right: none; }
+    .cell.row-8 { border-bottom: none; }
+
+    .cell.hl-peer {
+      background-color: var(--hl-peer);
+    }
+
+    .cell.hl-match {
+      background-color: var(--hl-match);
+    }
+
+    .box-line {
+      position: absolute;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .box-line-v1 {
+      top: 0;
+      bottom: 0;
+      left: calc(100% / 3);
+      border-left: 1.8pt solid var(--ink-black);
+      transform: translateX(-0.9pt);
+    }
+
+    .box-line-v2 {
+      top: 0;
+      bottom: 0;
+      left: calc(200% / 3);
+      border-left: 1.8pt solid var(--ink-black);
+      transform: translateX(-0.9pt);
+    }
+
+    .box-line-h1 {
+      left: 0;
+      right: 0;
+      top: calc(100% / 3);
+      border-top: 1.8pt solid var(--ink-black);
+      transform: translateY(-0.9pt);
+    }
+
+    .box-line-h2 {
+      left: 0;
+      right: 0;
+      top: calc(200% / 3);
+      border-top: 1.8pt solid var(--ink-black);
+      transform: translateY(-0.9pt);
+    }
+
+    .grid-1up .cell {
+      font-size: 22pt;
+    }
+
+    .grid-2up .cell {
+      font-size: 17.5pt;
+    }
+
+    .cell.given {
+      font-weight: 700;
+      color: var(--ink-black);
+      cursor: pointer;
+    }
+
+    .cell.given.conflict {
+      color: var(--conflict-fg);
+      background-color: var(--conflict-bg);
+    }
+
+    .cell-input {
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 500;
+      color: var(--user-digit);
+      padding: 0;
+      margin: 0;
+      border-radius: 0;
+      caret-color: var(--accent);
+      appearance: none;
+      -webkit-appearance: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cell-input:focus {
+      background-color: #eff6ff;
+      box-shadow: inset 0 0 0 1.5pt var(--accent);
+    }
+
+    .cell-input.conflict {
+      color: var(--conflict-fg);
+      background-color: var(--conflict-bg);
+    }
+
+    .cell-input.conflict:focus {
+      background-color: #fee2e2;
+      box-shadow: inset 0 0 0 1.5pt var(--conflict-fg);
+    }
+
+    .solution-digit {
+      color: #555555;
+      font-weight: 400;
+    }
+
+    .preview-sol-digit {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #059669;
+      font-weight: 500;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .preview-sol-digit.hidden {
+      display: none;
+    }
+
+    /* ================= MINI UPSIDE-DOWN ANSWER KEY ================= */
+    .mini-key-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5mm;
+    }
+
+    .mini-key-label {
+      font-size: 6.8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-light);
+      font-weight: 600;
+    }
+
+    .mini-grid {
+      width: 32mm;
+      height: 32mm;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      grid-template-rows: repeat(9, minmax(0, 1fr));
+      border: 1pt solid #333333;
+      transform: rotate(180deg);
+    }
+
+    .mini-cell {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5.8pt;
+      line-height: 1;
+      border-right: 0.3pt solid #cccccc;
+      border-bottom: 0.3pt solid #cccccc;
+      color: #333333;
+    }
+
+    .mini-cell.given {
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .mini-cell.col-8 { border-right: none; }
+    .mini-cell.row-8 { border-bottom: none; }
+
+    .mini-grid .box-line-v1,
+    .mini-grid .box-line-v2 {
+      border-left: 0.8pt solid #333333;
+      transform: translateX(-0.4pt);
+    }
+
+    .mini-grid .box-line-h1,
+    .mini-grid .box-line-h2 {
+      border-top: 0.8pt solid #333333;
+      transform: translateY(-0.4pt);
+    }
+
+    /* ================= RESPONSIVE SCREEN VIEW (< 860px) ================= */
+    @media screen and (max-width: 860px) {
+      .sheets-container {
+        padding: 12px 10px 64px;
+      }
+
+      .sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 16px;
+      }
+
+      .sheet-badge {
+        position: static;
+        align-self: flex-end;
+        margin-bottom: 6px;
+      }
+
+      .layout-1up,
+      .layout-2up {
+        height: auto;
+      }
+
+      .header-1up,
+      .footer-1up,
+      .grid-1up {
+        width: 100%;
+        max-width: 540px;
+      }
+
+      .grid-1up {
+        height: auto;
+        aspect-ratio: 1 / 1;
+        margin: 14px 0;
+      }
+
+      .grid-1up .cell {
+        font-size: clamp(15px, 5vw, 26px);
+      }
+
+      .card-2up {
+        height: auto;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 10px 0;
+      }
+
+      .card-2up-sidebar {
+        width: 100%;
+        max-width: none;
+        height: auto;
+        gap: 10px;
+      }
+
+      .sidebar-notes {
+        display: none;
+      }
+
+      .grid-2up {
+        width: 100%;
+        max-width: 440px;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        margin: 0 auto;
+      }
+
+      .grid-2up .cell {
+        font-size: clamp(14px, 4.5vw, 22px);
+      }
+
+      .footer-1up {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .key-grid-6up {
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 18px;
+      }
+
+      .key-card-title,
+      .grid-key {
+        width: 100%;
+        max-width: 240px;
+      }
+
+      .grid-key {
+        height: auto;
+        aspect-ratio: 1 / 1;
+      }
+    }
+
+    /* ================= PRINT STYLES (ZERO OVERFLOW / ZERO BLANK PAGES) ================= */
+    @media print {
+      body {
+        background: #ffffff;
+        margin: 0;
+        padding: 0;
+      }
+
+      .toolbar-wrap,
+      .quick-nav,
+      .progress-banner,
+      .sheet-badge,
+      .solved-pill,
+      .cell-input,
+      .preview-sol-digit {
+        display: none !important;
+      }
+
+      .cell.hl-peer,
+      .cell.hl-match {
+        background-color: transparent !important;
+      }
+
+      .cell.given.conflict {
+        color: var(--ink-black) !important;
+        background-color: transparent !important;
+      }
+
+      .sheets-container {
+        padding: 0;
+        margin: 0;
+        gap: 0;
+        display: block;
+      }
+
+      .sheet {
+        width: 100%;
+        max-width: 190mm;
+        height: auto;
+        min-height: 0;
+        padding: 0 2mm;
+        margin: 0 auto;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .sheet:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
+
+      .layout-1up,
+      .layout-2up {
+        height: var(--layout-h);
+      }
+
+      .layout-2up.single-card,
+      .layout-key,
+      .layout-blank-spacer {
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <noscript>
+    <div style="padding: 20px; font-family: sans-serif; background: #fee2e2; color: #991b1b;">
+      JavaScript is required to generate and print Sudoku puzzles. Please enable JavaScript and reload.
+    </div>
+  </noscript>
+
+  <!-- SCREEN TOOLBAR -->
+  <header class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <span class="brand">Sudoku Print Studio</span>
+
+          <label class="ctrl">
+            Difficulty
+            <select id="difficultySelect">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+              <option value="expert">Expert</option>
+              <option value="mixed">1 of Each (Easy → Expert)</option>
+            </select>
+          </label>
+
+          <label class="ctrl">
+            Class Set
+            <select id="batchSelect">
+              <option value="auto" selected>Single Sheet (Auto)</option>
+              <option value="5">5 Puzzles</option>
+              <option value="10">10 Puzzles</option>
+              <option value="15">15 Puzzles</option>
+              <option value="20">20 Puzzles</option>
+              <option value="25">25 Puzzles</option>
+              <option value="30">30 Puzzles (Full Class)</option>
+              <option value="custom">Custom (1–30)…</option>
+            </select>
+          </label>
+
+          <input
+            type="number"
+            id="customCountInput"
+            min="1"
+            max="30"
+            value="12"
+            aria-label="Number of unique puzzles (1 to 30)"
+            style="display:none;"
+          />
+
+          <label class="ctrl">
+            Per Page
+            <select id="perPageSelect">
+              <option value="1">1 Puzzle</option>
+              <option value="2" selected>2 Puzzles</option>
+            </select>
+          </label>
+
+          <label class="ctrl">
+            Layout
+            <select id="duplexSelect">
+              <option value="off">Single-Sided (Puzzles Only)</option>
+              <option value="solutions" selected>Back-to-Back: Solutions on Back</option>
+              <option value="puzzles">Back-to-Back: Puzzles Both Sides</option>
+            </select>
+          </label>
+
+          <label class="ctrl">
+            Paper
+            <select id="paperSelect">
+              <option value="safe" selected>Universal (Fits A4 &amp; Letter)</option>
+              <option value="a4full">A4 Full-Page (297mm)</option>
+              <option value="letter">US Letter (279mm)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="toolbar-group">
+          <button class="btn" id="newPuzzlesBtn">New Puzzles</button>
+          <button class="btn" id="togglePreviewBtn">Show Answers</button>
+          <button class="btn" id="clearInputsBtn" style="display:none;">Clear Entries</button>
+          <button class="btn primary" id="printBtn">Print PDF</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-group">
+          <label class="ctrl" title="Optional custom header printed on each puzzle (e.g. class or date)">
+            Label
+            <input
+              type="text"
+              id="customLabelInput"
+              class="toolbar-text"
+              maxlength="32"
+              placeholder="Optional (e.g. Class 7B)"
+            />
+          </label>
+
+          <label class="checkbox-ctrl" id="miniKeyLabel" title="Adds a small upside-down answer key inside each puzzle card">
+            <input type="checkbox" id="miniKeyCheck" />
+            Mini Key
+          </label>
+
+          <label class="checkbox-ctrl" id="masterKeyLabel" title="Adds compact 6-per-page teacher answer sheets at the end of the PDF">
+            <input type="checkbox" id="masterKeyCheck" />
+            Answer Key at End
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="print-tip" id="printTip"></div>
+  </header>
+
+  <!-- GENERATED SHEETS -->
+  <main class="sheets-container" id="sheetsContainer"></main>
+
+  <!-- SCREEN QUICK-NAV FOR MULTI-PAGE CLASS SETS -->
+  <nav class="quick-nav" id="quickNav" aria-label="Page navigation">
+    <span id="quickNavCount"></span>
+    <button type="button" id="navTopBtn">↑ Top</button>
+    <button type="button" id="navKeyBtn" style="display:none;">Answer Key</button>
+    <button type="button" id="navBottomBtn">↓ Bottom</button>
+  </nav>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         SUDOKU ENGINE (Bitmask + MRV + Logical Difficulty Grader)
+         ========================================================= */
+      const FULL_MASK = 0x1ff;
+      const MAX_CLASS_SIZE = 30;
+      const STORAGE_KEY = "sudoku_print_studio_prefs_v2";
+
+      const DIFFICULTY_CONFIG = {
+        easy:   { label: "Easy",   clues: 40 },
+        medium: { label: "Medium", clues: 33 },
+        hard:   { label: "Hard",   clues: 27 },
+        expert: { label: "Expert", clues: 23 }
+      };
+
+      const MIXED_ORDER = ["easy", "medium", "hard", "expert"];
+
+      const BIT_TO_DIGIT = {};
+      for (let d = 1; d <= 9; d++) {
+        BIT_TO_DIGIT[1 << (d - 1)] = d;
+      }
+
+      const ALL_UNITS = [];
+      for (let r = 0; r < 9; r++) {
+        const row = [];
+        const col = [];
+        for (let k = 0; k < 9; k++) {
+          row.push(r * 9 + k);
+          col.push(k * 9 + r);
+        }
+        ALL_UNITS.push(row, col);
+      }
+      for (let br = 0; br < 3; br++) {
+        for (let bc = 0; bc < 3; bc++) {
+          const box = [];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              box.push((br * 3 + r) * 9 + (bc * 3 + c));
+            }
+          }
+          ALL_UNITS.push(box);
+        }
+      }
+
+      function popcount(n) {
+        let c = 0;
+        while (n) {
+          n &= n - 1;
+          c++;
+        }
+        return c;
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function boxIndex(r, c) {
+        return ((r / 3) | 0) * 3 + ((c / 3) | 0);
+      }
+
+      function createMasks(board) {
+        const rows = new Int32Array(9);
+        const cols = new Int32Array(9);
+        const boxes = new Int32Array(9);
+        for (let i = 0; i < 81; i++) {
+          const val = board[i];
+          if (val !== 0) {
+            const r = (i / 9) | 0;
+            const c = i % 9;
+            const bit = 1 << (val - 1);
+            rows[r] |= bit;
+            cols[c] |= bit;
+            boxes[boxIndex(r, c)] |= bit;
+          }
+        }
+        return { rows, cols, boxes };
+      }
+
+      function generateFullBoard() {
+        const board = new Int32Array(81);
+        const rows = new Int32Array(9);
+        const cols = new Int32Array(9);
+        const boxes = new Int32Array(9);
+        const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+        function solve(pos) {
+          if (pos === 81) return true;
+          const r = (pos / 9) | 0;
+          const c = pos % 9;
+          const b = boxIndex(r, c);
+          const used = rows[r] | cols[c] | boxes[b];
+
+          const order = shuffle(digits.slice());
+          for (let i = 0; i < 9; i++) {
+            const d = order[i];
+            const bit = 1 << (d - 1);
+            if (!(used & bit)) {
+              board[pos] = d;
+              rows[r] |= bit;
+              cols[c] |= bit;
+              boxes[b] |= bit;
+              if (solve(pos + 1)) return true;
+              board[pos] = 0;
+              rows[r] &= ~bit;
+              cols[c] &= ~bit;
+              boxes[b] &= ~bit;
+            }
+          }
+          return false;
+        }
+
+        solve(0);
+        return Array.from(board);
+      }
+
+      function countSolutions(board, limit = 2) {
+        const work = board.slice();
+        const { rows, cols, boxes } = createMasks(work);
+        let count = 0;
+
+        function search() {
+          if (count >= limit) return;
+
+          let bestPos = -1;
+          let bestMask = 0;
+          let minCandidates = 10;
+
+          for (let i = 0; i < 81; i++) {
+            if (work[i] === 0) {
+              const r = (i / 9) | 0;
+              const c = i % 9;
+              const b = boxIndex(r, c);
+              const avail = (~(rows[r] | cols[c] | boxes[b])) & FULL_MASK;
+              const cnt = popcount(avail);
+              if (cnt === 0) return;
+              if (cnt < minCandidates) {
+                minCandidates = cnt;
+                bestPos = i;
+                bestMask = avail;
+                if (cnt === 1) break;
+              }
+            }
+          }
+
+          if (bestPos === -1) {
+            count++;
+            return;
+          }
+
+          const r = (bestPos / 9) | 0;
+          const c = bestPos % 9;
+          const b = boxIndex(r, c);
+
+          for (let d = 1; d <= 9; d++) {
+            const bit = 1 << (d - 1);
+            if (bestMask & bit) {
+              work[bestPos] = d;
+              rows[r] |= bit;
+              cols[c] |= bit;
+              boxes[b] |= bit;
+
+              search();
+
+              work[bestPos] = 0;
+              rows[r] &= ~bit;
+              cols[c] &= ~bit;
+              boxes[b] &= ~bit;
+
+              if (count >= limit) return;
+            }
+          }
+        }
+
+        search();
+        return count;
+      }
+
+      function gradePuzzleLogic(puzzle) {
+        const work = puzzle.slice();
+        const { rows, cols, boxes } = createMasks(work);
+        let usedHidden = false;
+        let remaining = 0;
+        for (let i = 0; i < 81; i++) {
+          if (work[i] === 0) remaining++;
+        }
+
+        while (remaining > 0) {
+          let progress = false;
+
+          for (let i = 0; i < 81; i++) {
+            if (work[i] === 0) {
+              const r = (i / 9) | 0;
+              const c = i % 9;
+              const b = boxIndex(r, c);
+              const avail = (~(rows[r] | cols[c] | boxes[b])) & FULL_MASK;
+              if (avail === 0) return 0;
+              if ((avail & (avail - 1)) === 0) {
+                work[i] = BIT_TO_DIGIT[avail];
+                rows[r] |= avail;
+                cols[c] |= avail;
+                boxes[b] |= avail;
+                remaining--;
+                progress = true;
+              }
+            }
+          }
+
+          if (progress) continue;
+
+          for (const unit of ALL_UNITS) {
+            for (let d = 1; d <= 9; d++) {
+              const bit = 1 << (d - 1);
+              let alreadyPresent = false;
+              let candidatePos = -1;
+              let candidateCount = 0;
+
+              for (const idx of unit) {
+                if (work[idx] === d) {
+                  alreadyPresent = true;
+                  break;
+                }
+                if (work[idx] === 0) {
+                  const r = (idx / 9) | 0;
+                  const c = idx % 9;
+                  const b = boxIndex(r, c);
+                  if (!((rows[r] | cols[c] | boxes[b]) & bit)) {
+                    candidatePos = idx;
+                    candidateCount++;
+                    if (candidateCount > 1) break;
+                  }
+                }
+              }
+
+              if (!alreadyPresent && candidateCount === 1) {
+                const r = (candidatePos / 9) | 0;
+                const c = candidatePos % 9;
+                const b = boxIndex(r, c);
+                work[candidatePos] = d;
+                rows[r] |= bit;
+                cols[c] |= bit;
+                boxes[b] |= bit;
+                remaining--;
+                usedHidden = true;
+                progress = true;
+                break;
+              }
+            }
+            if (progress) break;
+          }
+
+          if (!progress) break;
+        }
+
+        if (remaining > 0) return 3;
+        return usedHidden ? 2 : 1;
+      }
+
+      function makeUniquePuzzleId(difficulty, existingIds) {
+        const prefix = difficulty[0].toUpperCase();
+        const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+        let id = "";
+        do {
+          let code = "";
+          for (let i = 0; i < 4; i++) {
+            code += chars[Math.floor(Math.random() * chars.length)];
+          }
+          id = `${prefix}-${code}`;
+        } while (existingIds.has(id));
+        existingIds.add(id);
+        return id;
+      }
+
+      function buildSingleCandidate(difficulty) {
+        const targetClues = DIFFICULTY_CONFIG[difficulty].clues;
+        const solution = generateFullBoard();
+        const puzzle = solution.slice();
+        let clues = 81;
+
+        const pairs = [];
+        for (let i = 0; i <= 40; i++) pairs.push(i);
+        shuffle(pairs);
+
+        for (const i of pairs) {
+          if (clues <= targetClues) break;
+          const j = 80 - i;
+          const step = i === j ? 1 : 2;
+          if (clues - step < targetClues && step === 2 && clues - 1 >= targetClues) {
+            continue;
+          }
+
+          const backupI = puzzle[i];
+          const backupJ = puzzle[j];
+          puzzle[i] = 0;
+          puzzle[j] = 0;
+
+          if (countSolutions(puzzle, 2) === 1) {
+            clues -= step;
+          } else {
+            puzzle[i] = backupI;
+            puzzle[j] = backupJ;
+          }
+        }
+
+        if (clues > targetClues) {
+          const singles = [];
+          for (let i = 0; i < 81; i++) {
+            if (puzzle[i] !== 0) singles.push(i);
+          }
+          shuffle(singles);
+
+          for (const idx of singles) {
+            if (clues <= targetClues) break;
+            const backup = puzzle[idx];
+            puzzle[idx] = 0;
+            if (countSolutions(puzzle, 2) === 1) {
+              clues--;
+            } else {
+              puzzle[idx] = backup;
+            }
+          }
+        }
+
+        return { clues, puzzle, solution, grade: gradePuzzleLogic(puzzle) };
+      }
+
+      function generatePuzzle(difficulty, existingIds, existingBoards) {
+        let best = null;
+        const maxAttempts = 3;
+
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const cand = buildSingleCandidate(difficulty);
+          const sig = cand.puzzle.join("");
+          if (existingBoards.has(sig)) continue;
+
+          best = cand;
+          const gradeOk =
+            (difficulty === "easy" && cand.grade <= 2) ||
+            (difficulty === "medium" && cand.grade >= 2) ||
+            ((difficulty === "hard" || difficulty === "expert") && cand.grade === 3);
+
+          if (gradeOk) break;
+        }
+
+        if (!best) {
+          best = buildSingleCandidate(difficulty);
+        }
+
+        existingBoards.add(best.puzzle.join(""));
+
+        return {
+          id: makeUniquePuzzleId(difficulty, existingIds),
+          difficulty,
+          clues: best.clues,
+          puzzle: best.puzzle,
+          solution: best.solution,
+          userGrid: new Array(81).fill(0),
+          undoStack: []
+        };
+      }
+
+      /* =========================================================
+         APP STATE, PREFERENCES & DOM REFERENCES
+         ========================================================= */
+      const difficultySelect = document.getElementById("difficultySelect");
+      const batchSelect = document.getElementById("batchSelect");
+      const customCountInput = document.getElementById("customCountInput");
+      const perPageSelect = document.getElementById("perPageSelect");
+      const duplexSelect = document.getElementById("duplexSelect");
+      const paperSelect = document.getElementById("paperSelect");
+      const customLabelInput = document.getElementById("customLabelInput");
+      const pageRuleStyle = document.getElementById("pageRuleStyle");
+      const miniKeyCheck = document.getElementById("miniKeyCheck");
+      const miniKeyLabel = document.getElementById("miniKeyLabel");
+      const masterKeyCheck = document.getElementById("masterKeyCheck");
+      const masterKeyLabel = document.getElementById("masterKeyLabel");
+      const newPuzzlesBtn = document.getElementById("newPuzzlesBtn");
+      const togglePreviewBtn = document.getElementById("togglePreviewBtn");
+      const clearInputsBtn = document.getElementById("clearInputsBtn");
+      const printBtn = document.getElementById("printBtn");
+      const sheetsContainer = document.getElementById("sheetsContainer");
+      const printTip = document.getElementById("printTip");
+      const quickNav = document.getElementById("quickNav");
+      const quickNavCount = document.getElementById("quickNavCount");
+      const navTopBtn = document.getElementById("navTopBtn");
+      const navKeyBtn = document.getElementById("navKeyBtn");
+      const navBottomBtn = document.getElementById("navBottomBtn");
+
+      const state = {
+        puzzles: [],
+        showOnScreenAnswers: false,
+        generationToken: 0,
+        isGenerating: false,
+        activeHighlight: null
+      };
+
+      const RULES_TEXT =
+        "Fill every row, column, and 3×3 box with the digits 1 through 9. Each digit may appear only once per row, column, and 3×3 box.";
+
+      function loadPreferences() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const prefs = JSON.parse(raw);
+          if (prefs.difficulty && difficultySelect.querySelector(`option[value="${prefs.difficulty}"]`)) {
+            difficultySelect.value = prefs.difficulty;
+          }
+          if (prefs.batch && batchSelect.querySelector(`option[value="${prefs.batch}"]`)) {
+            batchSelect.value = prefs.batch;
+          }
+          if (typeof prefs.customCount === "number") {
+            customCountInput.value = Math.min(MAX_CLASS_SIZE, Math.max(1, prefs.customCount));
+          }
+          if (prefs.perPage === "1" || prefs.perPage === "2") {
+            perPageSelect.value = prefs.perPage;
+          }
+          if (prefs.duplex && duplexSelect.querySelector(`option[value="${prefs.duplex}"]`)) {
+            duplexSelect.value = prefs.duplex;
+          }
+          if (prefs.paper && paperSelect.querySelector(`option[value="${prefs.paper}"]`)) {
+            paperSelect.value = prefs.paper;
+          }
+          if (typeof prefs.miniKey === "boolean") miniKeyCheck.checked = prefs.miniKey;
+          if (typeof prefs.masterKey === "boolean") masterKeyCheck.checked = prefs.masterKey;
+          if (typeof prefs.customLabel === "string") customLabelInput.value = prefs.customLabel.slice(0, 32);
+        } catch (_) {
+          // Ignore storage errors
+        }
+      }
+
+      function savePreferences() {
+        try {
+          const prefs = {
+            difficulty: difficultySelect.value,
+            batch: batchSelect.value,
+            customCount: getClampedCustomCount(),
+            perPage: perPageSelect.value,
+            duplex: duplexSelect.value,
+            paper: paperSelect.value,
+            miniKey: miniKeyCheck.checked,
+            masterKey: masterKeyCheck.checked,
+            customLabel: customLabelInput.value.trim()
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+        } catch (_) {
+          // Ignore storage errors
+        }
+      }
+
+      function applyPaperSize() {
+        const mode = paperSelect.value;
+        document.body.classList.remove("paper-a4full", "paper-letter");
+        if (mode === "a4full") {
+          document.body.classList.add("paper-a4full");
+          pageRuleStyle.textContent = `@page { size: A4 portrait; margin: 16mm 10mm 13mm; }`;
+          printBtn.textContent = "Print A4";
+        } else if (mode === "letter") {
+          document.body.classList.add("paper-letter");
+          pageRuleStyle.textContent = `@page { size: letter portrait; margin: 14mm 10mm 12mm; }`;
+          printBtn.textContent = "Print Letter";
+        } else {
+          pageRuleStyle.textContent = `@page { size: A4 portrait; margin: 14mm 10mm 12mm; }`;
+          printBtn.textContent = "Print PDF";
+        }
+      }
+
+      function getClampedCustomCount() {
+        let val = parseInt(customCountInput.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        if (val > MAX_CLASS_SIZE) val = MAX_CLASS_SIZE;
+        customCountInput.value = val;
+        return val;
+      }
+
+      function getTargetDifficulties() {
+        const diff = difficultySelect.value;
+        const batchVal = batchSelect.value;
+        let count = 1;
+
+        if (batchVal === "auto") {
+          if (diff === "mixed") {
+            count = 4;
+          } else {
+            const perPage = parseInt(perPageSelect.value, 10);
+            const duplex = duplexSelect.value;
+            count = duplex === "puzzles" ? perPage * 2 : perPage;
+          }
+        } else if (batchVal === "custom") {
+          count = getClampedCustomCount();
+        } else {
+          count = Math.min(MAX_CLASS_SIZE, parseInt(batchVal, 10));
+        }
+
+        if (diff === "mixed") {
+          const list = [];
+          for (let i = 0; i < count; i++) {
+            list.push(MIXED_ORDER[i % MIXED_ORDER.length]);
+          }
+          return list;
+        }
+
+        return new Array(count).fill(diff);
+      }
+
+      function setGeneratingUI(busy, done = 0, total = 0) {
+        state.isGenerating = busy;
+        newPuzzlesBtn.disabled = busy;
+        printBtn.disabled = busy;
+        if (busy) {
+          quickNav.classList.remove("visible");
+          sheetsContainer.innerHTML = "";
+          const banner = document.createElement("div");
+          banner.className = "progress-banner";
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+          banner.innerHTML = `
+            <div>Generating Class Set: <strong>${done} / ${total}</strong> unique puzzles…</div>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          `;
+          sheetsContainer.appendChild(banner);
+        }
+      }
+
+      function buildPuzzlesAsync(targetDiffs, preserveExisting) {
+        const token = ++state.generationToken;
+        const usedIds = new Set();
+        const usedBoards = new Set();
+        const result = [];
+
+        if (preserveExisting) {
+          for (let i = 0; i < targetDiffs.length && i < state.puzzles.length; i++) {
+            const existing = state.puzzles[i];
+            if (existing.difficulty === targetDiffs[i]) {
+              result.push(existing);
+              usedIds.add(existing.id);
+              usedBoards.add(existing.puzzle.join(""));
+            } else {
+              break;
+            }
+          }
+        }
+
+        const missingCount = targetDiffs.length - result.length;
+
+        if (missingCount <= 4) {
+          for (let i = result.length; i < targetDiffs.length; i++) {
+            result.push(generatePuzzle(targetDiffs[i], usedIds, usedBoards));
+          }
+          state.puzzles = result;
+          state.isGenerating = false;
+          newPuzzlesBtn.disabled = false;
+          printBtn.disabled = false;
+          render();
+          return;
+        }
+
+        setGeneratingUI(true, result.length, targetDiffs.length);
+
+        function step() {
+          if (token !== state.generationToken) return;
+
+          const chunkEnd = Math.min(result.length + 2, targetDiffs.length);
+          while (result.length < chunkEnd) {
+            result.push(generatePuzzle(targetDiffs[result.length], usedIds, usedBoards));
+          }
+
+          if (result.length < targetDiffs.length) {
+            setGeneratingUI(true, result.length, targetDiffs.length);
+            setTimeout(step, 0);
+          } else {
+            state.puzzles = result;
+            setGeneratingUI(false);
+            render();
+          }
+        }
+
+        setTimeout(step, 0);
+      }
+
+      function generateNewSet() {
+        state.activeHighlight = null;
+        buildPuzzlesAsync(getTargetDifficulties(), false);
+      }
+
+      function syncBatchAndRender() {
+        const targetDiffs = getTargetDifficulties();
+        const matchesExactly =
+          state.puzzles.length === targetDiffs.length &&
+          targetDiffs.every((d, idx) => state.puzzles[idx].difficulty === d);
+
+        if (matchesExactly) {
+          if (!state.isGenerating) render();
+        } else {
+          buildPuzzlesAsync(targetDiffs, true);
+        }
+      }
+
+      function hasAnyUserInputs() {
+        return state.puzzles.some((p) => p.userGrid.some((v) => v !== 0));
+      }
+
+      function updateToolbarState(pageCount, hasMasterKey) {
+        customCountInput.style.display = batchSelect.value === "custom" ? "inline-block" : "none";
+        clearInputsBtn.style.display = hasAnyUserInputs() ? "inline-block" : "none";
+        togglePreviewBtn.classList.toggle("active", state.showOnScreenAnswers);
+        togglePreviewBtn.textContent = state.showOnScreenAnswers ? "Hide Answers" : "Show Answers";
+
+        const duplex = duplexSelect.value;
+        const perPage = parseInt(perPageSelect.value, 10);
+        const puzzleCount = state.puzzles.length;
+        const paperMode = paperSelect.value;
+        const paperLabel =
+          paperMode === "letter" ? "US Letter" : paperMode === "a4full" ? "A4" : "A4 / Letter";
+
+        const disableMini = duplex === "solutions";
+        miniKeyCheck.disabled = disableMini;
+        miniKeyLabel.classList.toggle("disabled", disableMini);
+
+        const disableMaster = duplex === "solutions";
+        masterKeyCheck.disabled = disableMaster;
+        masterKeyLabel.classList.toggle("disabled", disableMaster);
+
+        const modeNote =
+          paperMode === "a4full"
+            ? " (Requires <strong>Paper Size = A4</strong> in your browser print dialog.)"
+            : "";
+
+        if (duplex === "off") {
+          printTip.innerHTML =
+            `<strong>Print Summary:</strong> ${puzzleCount} unique puzzle${puzzleCount > 1 ? "s" : ""} across <strong>${pageCount} single-sided ${paperLabel} page${pageCount > 1 ? "s" : ""}</strong>.${modeNote}`;
+        } else if (duplex === "solutions") {
+          const sheets = Math.ceil(pageCount / 2);
+          const extra =
+            perPage === 2
+              ? " Cut along the dashed line to pair each puzzle with its solution."
+              : "";
+          printTip.innerHTML =
+            `<strong>Back-to-Back Summary:</strong> ${puzzleCount} unique puzzle${puzzleCount > 1 ? "s" : ""} + solutions across <strong>${pageCount} pages (${sheets} double-sided ${paperLabel} sheet${sheets > 1 ? "s" : ""})</strong>. Enable <strong>Flip on Long Edge</strong>.${extra}${modeNote}`;
+        } else {
+          const sheets = Math.ceil(pageCount / 2);
+          printTip.innerHTML =
+            `<strong>Back-to-Back Summary:</strong> ${puzzleCount} unique puzzle${puzzleCount > 1 ? "s" : ""} across <strong>${pageCount} pages (${sheets} double-sided ${paperLabel} sheet${sheets > 1 ? "s" : ""})</strong>. Enable <strong>Flip on Long Edge</strong>.${modeNote}`;
+        }
+
+        if (pageCount >= 3 && !state.isGenerating) {
+          quickNavCount.textContent = `${pageCount} pages`;
+          navKeyBtn.style.display = hasMasterKey ? "inline-block" : "none";
+          quickNav.classList.add("visible");
+        } else {
+          quickNav.classList.remove("visible");
+        }
+      }
+
+      /* =========================================================
+         IN-PLACE INTERACTIVE BOARD UPDATES & HIGHLIGHTING
+         ========================================================= */
+      function computeConflictsAndSolved(puzzleObj) {
+        const combined = new Array(81);
+        const conflicts = new Array(81).fill(false);
+        let filledCount = 0;
+
+        for (let i = 0; i < 81; i++) {
+          const v = puzzleObj.puzzle[i] !== 0 ? puzzleObj.puzzle[i] : puzzleObj.userGrid[i];
+          combined[i] = v;
+          if (v !== 0) filledCount++;
+        }
+
+        const checkGroup = (indices) => {
+          const seen = new Map();
+          for (const idx of indices) {
+            const v = combined[idx];
+            if (v === 0) continue;
+            if (!seen.has(v)) {
+              seen.set(v, [idx]);
+            } else {
+              seen.get(v).push(idx);
+            }
+          }
+          for (const list of seen.values()) {
+            if (list.length > 1) {
+              for (const idx of list) conflicts[idx] = true;
+            }
+          }
+        };
+
+        for (let r = 0; r < 9; r++) {
+          const rowIdx = [];
+          const colIdx = [];
+          for (let k = 0; k < 9; k++) {
+            rowIdx.push(r * 9 + k);
+            colIdx.push(k * 9 + r);
+          }
+          checkGroup(rowIdx);
+          checkGroup(colIdx);
+        }
+
+        for (let br = 0; br < 3; br++) {
+          for (let bc = 0; bc < 3; bc++) {
+            const boxIdx = [];
+            for (let r = 0; r < 3; r++) {
+              for (let c = 0; c < 3; c++) {
+                boxIdx.push((br * 3 + r) * 9 + (bc * 3 + c));
+              }
+            }
+            checkGroup(boxIdx);
+          }
+        }
+
+        const hasConflict = conflicts.some(Boolean);
+        const isSolved = filledCount === 81 && !hasConflict;
+        return { conflicts, isSolved };
+      }
+
+      function syncPuzzleBoardInPlace(puzzleObj) {
+        const gridEl = document.querySelector(`.sudoku-grid[data-puzzle-id="${puzzleObj.id}"]`);
+        if (!gridEl) return;
+
+        const { conflicts, isSolved } = computeConflictsAndSolved(puzzleObj);
+        const cells = gridEl.querySelectorAll(".cell");
+
+        const hl =
+          state.activeHighlight && state.activeHighlight.puzzleId === puzzleObj.id
+            ? state.activeHighlight.idx
+            : -1;
+        const hlR = hl >= 0 ? (hl / 9) | 0 : -1;
+        const hlC = hl >= 0 ? hl % 9 : -1;
+        const hlB = hl >= 0 ? boxIndex(hlR, hlC) : -1;
+        const hlDigit =
+          hl >= 0
+            ? puzzleObj.puzzle[hl] !== 0
+              ? puzzleObj.puzzle[hl]
+              : puzzleObj.userGrid[hl]
+            : 0;
+
+        for (let i = 0; i < 81; i++) {
+          const cell = cells[i];
+          const isGiven = puzzleObj.puzzle[i] !== 0;
+          const r = (i / 9) | 0;
+          const c = i % 9;
+          const b = boxIndex(r, c);
+          const cellDigit = isGiven ? puzzleObj.puzzle[i] : puzzleObj.userGrid[i];
+
+          const isPeer = hl >= 0 && i !== hl && (r === hlR || c === hlC || b === hlB);
+          const isMatch = hl >= 0 && hlDigit !== 0 && cellDigit === hlDigit;
+
+          cell.classList.toggle("hl-peer", isPeer && !isMatch && !conflicts[i]);
+          cell.classList.toggle("hl-match", isMatch && !conflicts[i]);
+
+          if (isGiven) {
+            cell.classList.toggle("conflict", conflicts[i]);
+          } else {
+            const input = cell.querySelector(".cell-input");
+            const preview = cell.querySelector(".preview-sol-digit");
+            const userVal = puzzleObj.userGrid[i];
+
+            if (input) {
+              const strVal = userVal !== 0 ? String(userVal) : "";
+              if (input.value !== strVal) input.value = strVal;
+              input.classList.toggle("conflict", conflicts[i]);
+            }
+            if (preview) {
+              preview.classList.toggle("hidden", !state.showOnScreenAnswers || userVal !== 0);
+            }
+          }
+        }
+
+        const solvedPill = document.querySelector(`.solved-pill[data-puzzle-id="${puzzleObj.id}"]`);
+        if (solvedPill) {
+          solvedPill.classList.toggle("visible", isSolved);
+        }
+
+        clearInputsBtn.style.display = hasAnyUserInputs() ? "inline-block" : "none";
+      }
+
+      function setHighlight(puzzleObj, idx) {
+        const prevPid = state.activeHighlight ? state.activeHighlight.puzzleId : null;
+        state.activeHighlight = { puzzleId: puzzleObj.id, idx };
+
+        if (prevPid && prevPid !== puzzleObj.id) {
+          const prevObj = state.puzzles.find((p) => p.id === prevPid);
+          if (prevObj) syncPuzzleBoardInPlace(prevObj);
+        }
+        syncPuzzleBoardInPlace(puzzleObj);
+      }
+
+      function setUserDigit(puzzleObj, idx, nextVal) {
+        const prevVal = puzzleObj.userGrid[idx];
+        if (prevVal === nextVal) return;
+        puzzleObj.undoStack.push({ idx, prevVal });
+        if (puzzleObj.undoStack.length > 200) puzzleObj.undoStack.shift();
+        puzzleObj.userGrid[idx] = nextVal;
+        syncPuzzleBoardInPlace(puzzleObj);
+      }
+
+      function undoLastMove(puzzleObj, gridEl) {
+        if (!puzzleObj.undoStack.length) return;
+        const { idx, prevVal } = puzzleObj.undoStack.pop();
+        puzzleObj.userGrid[idx] = prevVal;
+        state.activeHighlight = { puzzleId: puzzleObj.id, idx };
+        syncPuzzleBoardInPlace(puzzleObj);
+        const input = gridEl.querySelector(`.cell-input[data-index="${idx}"]`);
+        if (input) input.focus();
+      }
+
+      function moveFocus(idx, arrowKey, gridEl) {
+        let r = (idx / 9) | 0;
+        let c = idx % 9;
+        const dr = arrowKey === "ArrowUp" ? -1 : arrowKey === "ArrowDown" ? 1 : 0;
+        const dc = arrowKey === "ArrowLeft" ? -1 : arrowKey === "ArrowRight" ? 1 : 0;
+
+        for (let step = 0; step < 9; step++) {
+          r = (r + dr + 9) % 9;
+          c = (c + dc + 9) % 9;
+          const nextIdx = r * 9 + c;
+          const input = gridEl.querySelector(`.cell-input[data-index="${nextIdx}"]`);
+          if (input) {
+            input.focus();
+            return;
+          }
+        }
+      }
+
+      /* =========================================================
+         DOM BUILDERS
+         ========================================================= */
+      function appendBoxLines(containerEl) {
+        for (const cls of ["box-line-v1", "box-line-v2", "box-line-h1", "box-line-h2"]) {
+          const line = document.createElement("div");
+          line.className = `box-line ${cls}`;
+          containerEl.appendChild(line);
+        }
+      }
+
+      function buildGridElement(puzzleObj, isSolutionSheet, gridClass) {
+        const gridEl = document.createElement("div");
+        gridEl.className = `sudoku-grid ${gridClass}`;
+        if (!isSolutionSheet) {
+          gridEl.dataset.puzzleId = puzzleObj.id;
+        }
+
+        for (let i = 0; i < 81; i++) {
+          const r = (i / 9) | 0;
+          const c = i % 9;
+          const cell = document.createElement("div");
+          cell.className = `cell row-${r} col-${c}`;
+
+          const givenVal = puzzleObj.puzzle[i];
+          const solVal = puzzleObj.solution[i];
+          const userVal = puzzleObj.userGrid[i];
+
+          if (isSolutionSheet) {
+            if (givenVal !== 0) {
+              cell.classList.add("given");
+              cell.textContent = givenVal;
+            } else {
+              const span = document.createElement("span");
+              span.className = "solution-digit";
+              span.textContent = solVal;
+              cell.appendChild(span);
+            }
+          } else {
+            if (givenVal !== 0) {
+              cell.classList.add("given");
+              cell.textContent = givenVal;
+              cell.addEventListener("click", (e) => {
+                e.stopPropagation();
+                setHighlight(puzzleObj, i);
+              });
+            } else {
+              const preview = document.createElement("span");
+              preview.className = "preview-sol-digit";
+              if (!state.showOnScreenAnswers || userVal !== 0) {
+                preview.classList.add("hidden");
+              }
+              preview.textContent = solVal;
+              cell.appendChild(preview);
+
+              const input = document.createElement("input");
+              input.type = "text";
+              input.inputMode = "numeric";
+              input.autocomplete = "off";
+              input.className = "cell-input";
+              input.dataset.index = i;
+              input.setAttribute("aria-label", `Row ${r + 1} Column ${c + 1}`);
+              input.value = userVal !== 0 ? String(userVal) : "";
+
+              input.addEventListener("focus", () => {
+                setHighlight(puzzleObj, i);
+                const len = input.value.length;
+                if (len && typeof input.setSelectionRange === "function") {
+                  input.setSelectionRange(len, len);
+                }
+              });
+
+              input.addEventListener("click", (e) => e.stopPropagation());
+
+              input.addEventListener("keydown", (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+                  e.preventDefault();
+                  undoLastMove(puzzleObj, gridEl);
+                  return;
+                }
+                if (e.key >= "1" && e.key <= "9") {
+                  e.preventDefault();
+                  setUserDigit(puzzleObj, i, parseInt(e.key, 10));
+                } else if (
+                  e.key === "Backspace" ||
+                  e.key === "Delete" ||
+                  e.key === "0" ||
+                  e.key === " "
+                ) {
+                  e.preventDefault();
+                  setUserDigit(puzzleObj, i, 0);
+                } else if (
+                  e.key === "ArrowUp" ||
+                  e.key === "ArrowDown" ||
+                  e.key === "ArrowLeft" ||
+                  e.key === "ArrowRight"
+                ) {
+                  e.preventDefault();
+                  moveFocus(i, e.key, gridEl);
+                }
+              });
+
+              input.addEventListener("input", () => {
+                const prevStr = puzzleObj.userGrid[i] ? String(puzzleObj.userGrid[i]) : "";
+                const digits = input.value.replace(/[^1-9]/g, "");
+                let nextVal = 0;
+                if (digits.length === 1) {
+                  nextVal = parseInt(digits, 10);
+                } else if (digits.length > 1) {
+                  if (prevStr && digits[0] === prevStr && digits[1] !== prevStr) {
+                    nextVal = parseInt(digits[1], 10);
+                  } else if (prevStr && digits[digits.length - 1] === prevStr) {
+                    nextVal = parseInt(digits[0], 10);
+                  } else {
+                    nextVal = parseInt(digits[digits.length - 1], 10);
+                  }
+                }
+                setUserDigit(puzzleObj, i, nextVal);
+              });
+
+              cell.appendChild(input);
+            }
+          }
+
+          gridEl.appendChild(cell);
+        }
+
+        appendBoxLines(gridEl);
+        return gridEl;
+      }
+
+      function buildMiniKeyElement(puzzleObj) {
+        const wrap = document.createElement("div");
+        wrap.className = "mini-key-wrap";
+
+        const label = document.createElement("div");
+        label.className = "mini-key-label";
+        label.textContent = "Solution (Upside Down)";
+
+        const mini = document.createElement("div");
+        mini.className = "mini-grid";
+
+        for (let i = 0; i < 81; i++) {
+          const r = (i / 9) | 0;
+          const c = i % 9;
+          const cell = document.createElement("div");
+          cell.className = `mini-cell row-${r} col-${c}`;
+          if (puzzleObj.puzzle[i] !== 0) cell.classList.add("given");
+          cell.textContent = puzzleObj.solution[i];
+          mini.appendChild(cell);
+        }
+
+        appendBoxLines(mini);
+        wrap.appendChild(label);
+        wrap.appendChild(mini);
+        return wrap;
+      }
+
+      function buildWriteLines(isCompact) {
+        const box = document.createElement("div");
+        box.className = isCompact ? "sidebar-notes" : "solve-tracker-1up";
+
+        const timeRow = document.createElement("div");
+        timeRow.className = "write-line";
+        timeRow.innerHTML = `<span>Time:</span><span class="line"></span>`;
+        box.appendChild(timeRow);
+
+        const notesRow = document.createElement("div");
+        notesRow.className = "write-line";
+        notesRow.innerHTML = `<span>Notes:</span><span class="line"></span>`;
+        box.appendChild(notesRow);
+
+        return box;
+      }
+
+      function create1UpSheet(puzzleObj, puzzleNumber, totalPuzzles, isSolutionSheet, pageLabel) {
+        const sheet = document.createElement("section");
+        sheet.className = "sheet";
+
+        const badge = document.createElement("div");
+        badge.className = "sheet-badge";
+        badge.textContent = pageLabel;
+        sheet.appendChild(badge);
+
+        const layout = document.createElement("div");
+        layout.className = "layout-1up";
+
+        const header = document.createElement("div");
+        header.className = "header-1up";
+
+        const titleWrap = document.createElement("div");
+        const customTagText = customLabelInput.value.trim();
+        if (customTagText) {
+          const tag = document.createElement("div");
+          tag.className = "custom-tag";
+          tag.textContent = customTagText;
+          titleWrap.appendChild(tag);
+        }
+
+        const h1 = document.createElement("h1");
+        h1.textContent = isSolutionSheet
+          ? `Solution #${puzzleNumber}`
+          : totalPuzzles > 1
+            ? `Sudoku #${puzzleNumber}`
+            : "Sudoku";
+        titleWrap.appendChild(h1);
+
+        const meta = document.createElement("div");
+        meta.className = "meta-line";
+
+        const pill = document.createElement("span");
+        pill.className = "diff-pill";
+        pill.textContent = DIFFICULTY_CONFIG[puzzleObj.difficulty].label;
+        meta.appendChild(pill);
+
+        const idSpan = document.createElement("span");
+        idSpan.textContent = `ID: ${puzzleObj.id} · ${puzzleObj.clues} clues`;
+        meta.appendChild(idSpan);
+
+        if (!isSolutionSheet) {
+          const solved = document.createElement("span");
+          solved.className = "solved-pill";
+          solved.dataset.puzzleId = puzzleObj.id;
+          solved.textContent = "✓ Solved!";
+          meta.appendChild(solved);
+        }
+
+        header.appendChild(titleWrap);
+        header.appendChild(meta);
+
+        const grid = buildGridElement(puzzleObj, isSolutionSheet, "grid-1up");
+
+        const footer = document.createElement("div");
+        footer.className = "footer-1up";
+
+        const instr = document.createElement("div");
+        instr.className = "instructions-box";
+        const h2 = document.createElement("h2");
+        h2.textContent = isSolutionSheet ? "Solution Key" : "How to Play";
+        const p = document.createElement("p");
+        p.textContent = isSolutionSheet
+          ? "Bold numbers represent the original starting clues. Regular digits show the completed unique solution."
+          : RULES_TEXT;
+        instr.appendChild(h2);
+        instr.appendChild(p);
+        footer.appendChild(instr);
+
+        if (!isSolutionSheet && duplexSelect.value !== "solutions" && miniKeyCheck.checked) {
+          footer.appendChild(buildMiniKeyElement(puzzleObj));
+        } else if (!isSolutionSheet) {
+          footer.appendChild(buildWriteLines(false));
+        }
+
+        layout.appendChild(header);
+        layout.appendChild(grid);
+        layout.appendChild(footer);
+        sheet.appendChild(layout);
+        return sheet;
+      }
+
+      function create2UpCard(puzzleObj, puzzleNumber, isSolutionSheet) {
+        const card = document.createElement("div");
+        card.className = "card-2up";
+
+        const sidebar = document.createElement("div");
+        sidebar.className = "card-2up-sidebar";
+
+        const topSection = document.createElement("div");
+
+        const header = document.createElement("div");
+        header.className = "card-2up-header";
+
+        const customTagText = customLabelInput.value.trim();
+        if (customTagText) {
+          const tag = document.createElement("div");
+          tag.className = "custom-tag";
+          tag.textContent = customTagText;
+          header.appendChild(tag);
+        }
+
+        const h2 = document.createElement("h2");
+        h2.textContent = isSolutionSheet ? `Solution #${puzzleNumber}` : `Sudoku #${puzzleNumber}`;
+
+        const meta = document.createElement("div");
+        meta.className = "card-2up-meta";
+
+        const pill = document.createElement("span");
+        pill.className = "diff-pill";
+        pill.textContent = DIFFICULTY_CONFIG[puzzleObj.difficulty].label;
+        meta.appendChild(pill);
+
+        const clueSpan = document.createElement("span");
+        clueSpan.textContent = `${puzzleObj.clues} clues`;
+        meta.appendChild(clueSpan);
+
+        if (!isSolutionSheet) {
+          const solved = document.createElement("span");
+          solved.className = "solved-pill";
+          solved.dataset.puzzleId = puzzleObj.id;
+          solved.textContent = "✓ Solved!";
+          meta.appendChild(solved);
+        }
+
+        const idLine = document.createElement("div");
+        idLine.className = "card-2up-id-line";
+        idLine.textContent = `ID: ${puzzleObj.id}`;
+
+        header.appendChild(h2);
+        header.appendChild(meta);
+        header.appendChild(idLine);
+
+        const rules = document.createElement("div");
+        rules.className = "card-2up-rules";
+        const h3 = document.createElement("h3");
+        h3.textContent = isSolutionSheet ? "Legend" : "Instructions";
+        const p = document.createElement("p");
+        p.textContent = isSolutionSheet
+          ? "Bold digits are the starting clues. Lighter digits show the unique solution."
+          : RULES_TEXT;
+        rules.appendChild(h3);
+        rules.appendChild(p);
+
+        topSection.appendChild(header);
+        topSection.appendChild(rules);
+        sidebar.appendChild(topSection);
+
+        if (!isSolutionSheet && duplexSelect.value !== "solutions" && miniKeyCheck.checked) {
+          sidebar.appendChild(buildMiniKeyElement(puzzleObj));
+        } else if (!isSolutionSheet) {
+          sidebar.appendChild(buildWriteLines(true));
+        }
+
+        const grid = buildGridElement(puzzleObj, isSolutionSheet, "grid-2up");
+
+        card.appendChild(sidebar);
+        card.appendChild(grid);
+        return card;
+      }
+
+      function create2UpSheet(pair, startNumber, isSolutionSheet, pageLabel) {
+        const sheet = document.createElement("section");
+        sheet.className = "sheet";
+
+        const badge = document.createElement("div");
+        badge.className = "sheet-badge";
+        badge.textContent = pageLabel;
+        sheet.appendChild(badge);
+
+        const layout = document.createElement("div");
+        layout.className = "layout-2up";
+        if (!pair[1]) {
+          layout.classList.add("single-card");
+        }
+
+        layout.appendChild(create2UpCard(pair[0], startNumber, isSolutionSheet));
+
+        if (pair[1]) {
+          const divider = document.createElement("div");
+          divider.className = "cut-divider";
+          layout.appendChild(divider);
+          layout.appendChild(create2UpCard(pair[1], startNumber + 1, isSolutionSheet));
+        }
+
+        sheet.appendChild(layout);
+        return sheet;
+      }
+
+      function createMasterKeySheet(puzzlesSlice, startNumber, keyPageIndex, totalKeyPages, pageLabel) {
+        const sheet = document.createElement("section");
+        sheet.className = "sheet";
+        if (keyPageIndex === 1) {
+          sheet.id = "firstAnswerKeySheet";
+        }
+
+        const badge = document.createElement("div");
+        badge.className = "sheet-badge";
+        badge.textContent = pageLabel;
+        sheet.appendChild(badge);
+
+        const layout = document.createElement("div");
+        layout.className = "layout-key";
+
+        const header = document.createElement("div");
+        header.className = "key-sheet-header";
+        const endNumber = startNumber + puzzlesSlice.length - 1;
+        const rangeLabel = startNumber === endNumber ? `#${startNumber}` : `#${startNumber}–#${endNumber}`;
+        const customTagText = customLabelInput.value.trim();
+        const headingTitle = customTagText
+          ? `${customTagText} — Answer Key (${rangeLabel})`
+          : `Teacher Answer Key (${rangeLabel})`;
+
+        const h2 = document.createElement("h2");
+        h2.textContent = headingTitle;
+        const sub = document.createElement("span");
+        sub.textContent = `Page ${keyPageIndex} of ${totalKeyPages} · Bold = Starting Clues`;
+        header.appendChild(h2);
+        header.appendChild(sub);
+        layout.appendChild(header);
+
+        const grid6 = document.createElement("div");
+        grid6.className = "key-grid-6up";
+
+        puzzlesSlice.forEach((p, idx) => {
+          const num = startNumber + idx;
+          const card = document.createElement("div");
+          card.className = "key-card";
+
+          const title = document.createElement("div");
+          title.className = "key-card-title";
+          const left = document.createElement("span");
+          left.textContent = `#${num} · ${DIFFICULTY_CONFIG[p.difficulty].label}`;
+          const right = document.createElement("span");
+          right.className = "sub";
+          right.textContent = p.id;
+          title.appendChild(left);
+          title.appendChild(right);
+
+          const grid = buildGridElement(p, true, "grid-key");
+          card.appendChild(title);
+          card.appendChild(grid);
+          grid6.appendChild(card);
+        });
+
+        layout.appendChild(grid6);
+        sheet.appendChild(layout);
+        return sheet;
+      }
+
+      function createBlankSpacerSheet(pageLabel) {
+        const sheet = document.createElement("section");
+        sheet.className = "sheet";
+
+        const badge = document.createElement("div");
+        badge.className = "sheet-badge";
+        badge.textContent = pageLabel;
+        sheet.appendChild(badge);
+
+        const body = document.createElement("div");
+        body.className = "layout-blank-spacer";
+        body.textContent = "— Intentionally blank for double-sided class set printing —";
+        sheet.appendChild(body);
+        return sheet;
+      }
+
+      function render() {
+        applyPaperSize();
+        if (state.isGenerating) return;
+
+        sheetsContainer.innerHTML = "";
+
+        const perPage = parseInt(perPageSelect.value, 10);
+        const duplex = duplexSelect.value;
+        const totalPuzzles = state.puzzles.length;
+        const paperName =
+          paperSelect.value === "letter"
+            ? "Letter"
+            : paperSelect.value === "a4full"
+              ? "A4"
+              : "Page";
+
+        const chunks = [];
+        for (let i = 0; i < totalPuzzles; i += perPage) {
+          chunks.push({
+            items: state.puzzles.slice(i, i + perPage),
+            startNum: i + 1
+          });
+        }
+
+        const sheetsToRender = [];
+
+        if (duplex === "solutions") {
+          const totalPhysicalSheets = chunks.length;
+          chunks.forEach((chunk, idx) => {
+            const sheetNum = idx + 1;
+            const prefix = totalPhysicalSheets > 1 ? `Sheet ${sheetNum} · ` : "";
+            const solSuffix = chunk.items.length > 1 ? "Solutions" : "Solution";
+            sheetsToRender.push({
+              type: "puzzle",
+              items: chunk.items,
+              startNum: chunk.startNum,
+              isSolution: false,
+              label: `${prefix}Front (Page ${sheetNum * 2 - 1})`
+            });
+            sheetsToRender.push({
+              type: "puzzle",
+              items: chunk.items,
+              startNum: chunk.startNum,
+              isSolution: true,
+              label: `${prefix}Back — ${solSuffix} (Page ${sheetNum * 2})`
+            });
+          });
+        } else if (duplex === "puzzles") {
+          chunks.forEach((chunk, idx) => {
+            const sheetNum = Math.floor(idx / 2) + 1;
+            const side = idx % 2 === 0 ? "Front" : "Back";
+            const totalPhysicalSheets = Math.ceil(chunks.length / 2);
+            const prefix = totalPhysicalSheets > 1 ? `Sheet ${sheetNum} · ` : "";
+            sheetsToRender.push({
+              type: "puzzle",
+              items: chunk.items,
+              startNum: chunk.startNum,
+              isSolution: false,
+              label: `${prefix}${side} (Page ${idx + 1})`
+            });
+          });
+        } else {
+          chunks.forEach((chunk, idx) => {
+            const label =
+              chunks.length === 1
+                ? `${paperName} 1`
+                : `${paperName} ${idx + 1} of ${chunks.length}`;
+            sheetsToRender.push({
+              type: "puzzle",
+              items: chunk.items,
+              startNum: chunk.startNum,
+              isSolution: false,
+              label
+            });
+          });
+        }
+
+        let hasMasterKey = false;
+        if (duplex !== "solutions" && masterKeyCheck.checked) {
+          hasMasterKey = true;
+          if (duplex === "puzzles" && sheetsToRender.length % 2 === 1) {
+            const pageNum = sheetsToRender.length + 1;
+            const sheetNum = Math.ceil(pageNum / 2);
+            sheetsToRender.push({
+              type: "blank",
+              label: `Sheet ${sheetNum} · Back (Blank Spacer · Page ${pageNum})`
+            });
+          }
+
+          const keyChunks = [];
+          for (let i = 0; i < totalPuzzles; i += 6) {
+            keyChunks.push({
+              items: state.puzzles.slice(i, i + 6),
+              startNum: i + 1
+            });
+          }
+
+          keyChunks.forEach((kc, idx) => {
+            const pageNum = sheetsToRender.length + 1;
+            sheetsToRender.push({
+              type: "key",
+              items: kc.items,
+              startNum: kc.startNum,
+              keyPageIndex: idx + 1,
+              totalKeyPages: keyChunks.length,
+              label: `Answer Key (Page ${pageNum})`
+            });
+          });
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (const s of sheetsToRender) {
+          if (s.type === "blank") {
+            fragment.appendChild(createBlankSpacerSheet(s.label));
+          } else if (s.type === "key") {
+            fragment.appendChild(
+              createMasterKeySheet(s.items, s.startNum, s.keyPageIndex, s.totalKeyPages, s.label)
+            );
+          } else if (perPage === 1) {
+            fragment.appendChild(
+              create1UpSheet(s.items[0], s.startNum, totalPuzzles, s.isSolution, s.label)
+            );
+          } else {
+            fragment.appendChild(
+              create2UpSheet(s.items, s.startNum, s.isSolution, s.label)
+            );
+          }
+        }
+
+        sheetsContainer.appendChild(fragment);
+        updateToolbarState(sheetsToRender.length, hasMasterKey);
+        state.puzzles.forEach(syncPuzzleBoardInPlace);
+      }
+
+      /* =========================================================
+         EVENT LISTENERS
+         ========================================================= */
+      difficultySelect.addEventListener("change", () => {
+        savePreferences();
+        generateNewSet();
+      });
+
+      batchSelect.addEventListener("change", () => {
+        customCountInput.style.display = batchSelect.value === "custom" ? "inline-block" : "none";
+        savePreferences();
+        syncBatchAndRender();
+      });
+
+      customCountInput.addEventListener("change", () => {
+        getClampedCustomCount();
+        savePreferences();
+        syncBatchAndRender();
+      });
+
+      perPageSelect.addEventListener("change", () => {
+        savePreferences();
+        syncBatchAndRender();
+      });
+
+      duplexSelect.addEventListener("change", () => {
+        savePreferences();
+        syncBatchAndRender();
+      });
+
+      paperSelect.addEventListener("change", () => {
+        savePreferences();
+        render();
+      });
+
+      miniKeyCheck.addEventListener("change", () => {
+        savePreferences();
+        render();
+      });
+
+      masterKeyCheck.addEventListener("change", () => {
+        savePreferences();
+        render();
+      });
+
+      let labelTimer = null;
+      customLabelInput.addEventListener("input", () => {
+        clearTimeout(labelTimer);
+        labelTimer = setTimeout(() => {
+          savePreferences();
+          render();
+        }, 180);
+      });
+
+      newPuzzlesBtn.addEventListener("click", generateNewSet);
+
+      togglePreviewBtn.addEventListener("click", () => {
+        if (state.isGenerating) return;
+        state.showOnScreenAnswers = !state.showOnScreenAnswers;
+        updateToolbarState(
+          sheetsContainer.children.length,
+          duplexSelect.value !== "solutions" && masterKeyCheck.checked
+        );
+        state.puzzles.forEach(syncPuzzleBoardInPlace);
+      });
+
+      clearInputsBtn.addEventListener("click", () => {
+        if (state.isGenerating) return;
+        state.puzzles.forEach((p) => {
+          p.userGrid.fill(0);
+          p.undoStack.length = 0;
+          syncPuzzleBoardInPlace(p);
+        });
+      });
+
+      printBtn.addEventListener("click", () => {
+        if (state.isGenerating) return;
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+        window.print();
+      });
+
+      document.addEventListener("click", () => {
+        if (!state.activeHighlight) return;
+        const prevPid = state.activeHighlight.puzzleId;
+        state.activeHighlight = null;
+        const prevObj = state.puzzles.find((p) => p.id === prevPid);
+        if (prevObj) syncPuzzleBoardInPlace(prevObj);
+      });
+
+      window.addEventListener("beforeprint", () => {
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+      });
+
+      navTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      navKeyBtn.addEventListener("click", () => {
+        const el = document.getElementById("firstAnswerKeySheet");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      navBottomBtn.addEventListener("click", () => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+      });
+
+      // Initialize
+      loadPreferences();
+      applyPaperSize();
+      generateNewSet();
+    })();
+  </script>
+</body>
+</html>

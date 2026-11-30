@@ -3,10 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Printable A4 Sudoku Studio</title>
+  <title>Sudoku Print Studio &ndash; Printable A4 &amp; Letter Puzzles</title>
+  <meta name="description" content="Free printable Sudoku generator for classrooms: unique puzzles at four difficulty levels, back-to-back solutions, teacher answer keys, A4 and US Letter." />
+  <meta name="theme-color" content="#1e40af" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e40af'/%3E%3Cpath d='M11 5v22M21 5v22M5 11h22M5 21h22' stroke='white' stroke-width='2'/%3E%3C/svg%3E" />
   <style id="pageRuleStyle">
     @page {
-      size: A4 portrait;
+      size: portrait;
       margin: 14mm 10mm 12mm;
     }
   </style>
@@ -1510,20 +1513,22 @@
 
       function generatePuzzle(difficulty, existingIds, existingBoards) {
         let best = null;
-        const maxAttempts = 3;
+        let bestScore = Infinity;
+        const targetGrade = { easy: 1, medium: 2, hard: 3, expert: 3 }[difficulty];
+        const maxAttempts = difficulty === "easy" ? 3 : 4;
 
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
           const cand = buildSingleCandidate(difficulty);
           const sig = cand.puzzle.join("");
           if (existingBoards.has(sig)) continue;
 
-          best = cand;
-          const gradeOk =
-            (difficulty === "easy" && cand.grade <= 2) ||
-            (difficulty === "medium" && cand.grade >= 2) ||
-            ((difficulty === "hard" || difficulty === "expert") && cand.grade === 3);
+          const score = Math.abs(cand.grade - targetGrade);
+          if (score < bestScore) {
+            best = cand;
+            bestScore = score;
+          }
 
-          if (gradeOk) break;
+          if (score === 0) break;
         }
 
         if (!best) {
@@ -1643,7 +1648,7 @@
           pageRuleStyle.textContent = `@page { size: letter portrait; margin: 14mm 10mm 12mm; }`;
           printBtn.textContent = "Print Letter";
         } else {
-          pageRuleStyle.textContent = `@page { size: A4 portrait; margin: 14mm 10mm 12mm; }`;
+          pageRuleStyle.textContent = `@page { size: portrait; margin: 14mm 10mm 12mm; }`;
           printBtn.textContent = "Print PDF";
         }
       }
@@ -1806,7 +1811,9 @@
         const modeNote =
           paperMode === "a4full"
             ? " (Requires <strong>Paper Size = A4</strong> in your browser print dialog.)"
-            : "";
+            : paperMode === "safe"
+              ? " Choose <strong>A4 or Letter</strong> in your print dialog."
+              : "";
 
         if (duplex === "off") {
           printTip.innerHTML =
@@ -2083,6 +2090,13 @@
                   undoLastMove(puzzleObj, gridEl);
                   return;
                 }
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.key === "Escape") {
+                  input.blur();
+                  state.activeHighlight = null;
+                  syncPuzzleBoardInPlace(puzzleObj);
+                  return;
+                }
                 if (e.key >= "1" && e.key <= "9") {
                   e.preventDefault();
                   setUserDigit(puzzleObj, i, parseInt(e.key, 10));
@@ -2108,6 +2122,10 @@
               input.addEventListener("input", () => {
                 const prevStr = puzzleObj.userGrid[i] ? String(puzzleObj.userGrid[i]) : "";
                 const digits = input.value.replace(/[^1-9]/g, "");
+                if (digits.length === 0 && input.value !== "") {
+                  input.value = prevStr;
+                  return;
+                }
                 let nextVal = 0;
                 if (digits.length === 1) {
                   nextVal = parseInt(digits, 10);
@@ -2649,6 +2667,7 @@
 
       clearInputsBtn.addEventListener("click", () => {
         if (state.isGenerating) return;
+        if (!window.confirm("Clear all your entries on every puzzle? This cannot be undone.")) return;
         state.puzzles.forEach((p) => {
           p.userGrid.fill(0);
           p.undoStack.length = 0;

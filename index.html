@@ -2138,6 +2138,8 @@
                     nextVal = parseInt(digits[digits.length - 1], 10);
                   }
                 }
+                const normalised = nextVal !== 0 ? String(nextVal) : "";
+                if (input.value !== normalised) input.value = normalised;
                 setUserDigit(puzzleObj, i, nextVal);
               });
 

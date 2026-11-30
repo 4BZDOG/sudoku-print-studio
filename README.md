@@ -29,3 +29,11 @@ There's no build step. Open `index.html` in any modern browser.
 ## Licence
 
 Free for classroom and personal use.
+
+## Tests
+
+`tests/run-tests.js` is a Playwright suite. It checks that every puzzle has exactly one valid solution and that class sets contain no duplicates. It also checks that the PDF page count matches the on-screen sheets for every paper, layout and answer-key combination (so nothing overflows), and covers keyboard and mobile input. It needs Node and Playwright with Chromium:
+
+```bash
+node tests/run-tests.js index.html
+```

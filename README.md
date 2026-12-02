@@ -13,11 +13,11 @@ A free, single-page Sudoku generator built for printing classroom sets on A4 or 
 - **Answer keys:** a small upside-down key on each puzzle, and/or compact teacher answer sheets (6 per page) at the end.
 - **Paper modes:** Universal (fits A4 and Letter), A4 full page, US Letter.
 - **On-screen play:** type digits, with conflict highlighting, peer and matching-digit highlights, undo (Ctrl/⌘ + Z), arrow-key navigation and a "Solved!" badge.
-- Your settings are remembered in your browser.
+- Your settings are remembered in your browser, and a dark mode is available from the sidebar.
 
 ## Printing tips
 
-1. Choose your settings, then press **Print**.
+1. Choose your settings in the sidebar, then press **Print PDF** at the bottom of it.
 2. In the print dialog, set **Margins** to *Default* and **Scale** to *100%*. Turn off *Headers and footers*.
 3. For back-to-back layouts, enable **Two-sided** and **Flip on long edge**.
 4. In **Universal** mode, choose A4 or Letter in the print dialog. The layout fits both.
@@ -25,6 +25,8 @@ A free, single-page Sudoku generator built for printing classroom sets on A4 or 
 ## Running locally
 
 There's no build step. Open `index.html` in any modern browser.
+
+The screen layout follows the shared shell described in [DESIGN.md](DESIGN.md), which is kept identical across the sibling teacher tools.
 
 ## Licence
 

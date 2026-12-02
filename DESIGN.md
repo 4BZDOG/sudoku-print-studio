@@ -1,0 +1,190 @@
+# DESIGN.md — Shared desktop app shell
+
+This file is **identical in three repositories**: `maths-suite`, `puzzle-suite`
+and `sudoku-print-studio`. It is the contract that keeps the three tools
+looking and behaving like one product family. If you change the shell in one
+repo, change it in all three and update this file in all three.
+
+Scope: the **screen chrome** (sidebar, toolbar, controls). The printed sheet /
+PDF is each product's own business and is *not* governed by this file.
+
+Desktop is the primary target (≥ 901 px wide, typically 1280–1920 px). Narrow
+screens must keep working, but are not designed for first.
+
+---
+
+## 1. Tokens
+
+Every repo declares these on `:root` with exactly these values. Names are
+shared; a repo may add product-specific tokens beside them but must not
+redefine these to different values.
+
+```css
+/* === SHARED SHELL TOKENS v1 — identical in maths-suite, puzzle-suite,
+       sudoku-print-studio. See DESIGN.md before changing. === */
+:root {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-light: #e0e7ff;
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --danger: #ef4444;
+    --success: #10b981;
+    --input-bg: #f8fafc;
+    --track-bg: #cbd5e1;
+    --hover-bg: rgba(15, 23, 42, .05);
+
+    --sidebar-width: 420px;
+    --radius: 12px;          /* cards, panels */
+    --radius-control: 8px;   /* buttons, inputs, selects */
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
+    --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+
+    --brand-gradient: linear-gradient(150deg, #4338ca 0%, #5b5cf6 55%, #7c7ef7 100%);
+}
+[data-theme="dark"] {
+    --primary: #818cf8;
+    --primary-hover: #a5b4fc;
+    --primary-light: #3730a3;
+    --bg-app: #0f172a;
+    --bg-panel: #1e293b;
+    --border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --input-bg: #0f172a;
+    --track-bg: #475569;
+    --hover-bg: rgba(255, 255, 255, .06);
+    --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
+}
+/* === END SHARED SHELL TOKENS v1 === */
+```
+
+* **Theme switch**: `data-theme="dark"` on `<body>`, toggled by a moon / sun
+  button in the brand band, persisted with the app's other settings. The
+  printed sheet / preview paper stays white in dark mode.
+* **UI typeface**: Inter (Google Fonts, weights 400–800), fallback
+  `system-ui, sans-serif`. Icons: Font Awesome 6.4.0 from cdnjs.
+* **Favicon + `theme-color`**: inline SVG data-URI favicon — a `#4f46e5`
+  rounded square (`rx="7"` on a 32 × 32 viewBox) with a white glyph for the
+  product; `<meta name="theme-color" content="#4f46e5">`.
+* **Document title**: the product name, plainly — `Maths Suite`,
+  `Puzzle Suite`, `Sudoku Print Studio` (an SEO suffix after an en dash is
+  fine, a version number is not).
+
+## 2. Layout
+
+```
+┌──────────── aside (var(--sidebar-width)) ───┬──────────── main ───────────────────────┐
+│ BRAND BAND  [icon] Name        [actions…]   │ (☰)   [ page tabs ]     [tools] | [zoom] │ ← preview toolbar
+│ NAV TABS    ( Editor | Settings | Export )  ├─────────────────────────────────────────┤
+│ SCROLL AREA                                 │                                         │
+│   section labels, setting cards …           │          viewport (var(--bg-app))       │
+│                                             │            ┌───────────┐                │
+│ FOOTER ACTIONS [Secondary] [ Primary CTA ]  │            │   paper   │                │
+└─────────────────────────────────────────────┴────────────┴───────────┴────────────────┘
+```
+
+* `body` is a full-height flex row: `aside` then `main`. Only the sidebar
+  scroll area and the viewport scroll; the page itself never scrolls.
+* **Sidebar** width `var(--sidebar-width)` (default 420 px; resizable 300–650 px
+  where the app supports a resize handle). Background `var(--bg-panel)`,
+  `border-right: 1px solid var(--border)`.
+* **Sidebar toggle** (`.toggle-sidebar`): 40 × 40 round button, `var(--primary)`
+  background, white `fa-bars`, `position: fixed; top: 12px;
+  left: calc(var(--sidebar-width) + 12px)`; with `body.sidebar-closed` it moves
+  to `left: 12px`. It sits in the left end of the preview toolbar, so the
+  toolbar reserves `padding-left: 68px`. It must never float over the preview
+  paper or the sidebar footer.
+* **Narrow screens (≤ 900 px)**: the sidebar is off-canvas and starts closed;
+  the toggle opens it.
+
+## 3. Components
+
+### Brand band (`.brand`)
+* Background `var(--brand-gradient)`, no bottom border,
+  `padding: 14px 16px 14px 20px`, **one row** at the default sidebar width:
+  brand on the left, actions on the right (`flex-wrap: wrap` only as a fallback
+  for a narrowed sidebar).
+* `h1`: white, `1.1rem`, weight 800, gap 12 px; `.brand-icon` 36 × 36,
+  `rgba(255,255,255,.2)` fill, `border-radius: 9px`, white glyph.
+* `.brand-actions button`: **32 × 32**, `border-radius: 8px`, transparent,
+  `rgba(255,255,255,.7)` icon; hover → white icon, `rgba(255,255,255,.15)` fill,
+  `rgba(255,255,255,.2)` border. Order: *product pill (optional)*, dark mode,
+  save, load, `.brand-actions-sep` (`rgba(255,255,255,.18)`), reset
+  (`.brand-action--danger`). A product without save/load omits them; reset is
+  always last.
+* Interaction states must read on the gradient: focus-visible is a **white**
+  2 px outline (offset 2 px), never `var(--primary)`; the reset button's
+  hover / focus is `#fecaca` text on `rgba(239,68,68,.25)` with a
+  `rgba(254,202,202,.35)` border, never a dark red.
+* An optional status/upgrade pill sits first in the actions: 26 px tall,
+  `border-radius: 13px`, white background, `#4338ca` text, weight 700,
+  `0.7rem` uppercase, `padding: 0 10px`. At the default sidebar width it has
+  about **70 px**, so its text is one short word or two (*Go Pro*, *Pro*,
+  *School*); put the full wording in its `title`. No version numbers in the
+  band.
+
+### Nav tabs (`.nav-tabs` / `.nav-tab`)
+Capsule segmented control: strip `padding: 7px 10px`, `background: var(--bg-app)`,
+bottom border; tab `padding: 7px 10px`, `border-radius: 7px`, `0.79rem`, weight
+600, icon + label; active = `var(--bg-panel)` fill, `var(--primary)` text,
+`box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 1px var(--border)`.
+Dark strip background `#080d18`. A product with only one panel omits the tabs.
+
+### Scroll area, section labels, setting cards
+* `.scroll-area { padding: 14px 16px; overflow-y: auto; flex: 1; }`
+* `.section-label`: `0.66rem`, weight 800, uppercase, `letter-spacing: .09em`,
+  `var(--text-muted)`, followed by a hairline rule (`::after`, flex 1).
+* `details.setting-card` / `.setting-card`: `var(--bg-panel)` fill,
+  `1px solid var(--border)`, `border-radius: var(--radius)`,
+  `box-shadow: var(--shadow-sm)`, 12 px gap between cards; summary
+  `.card-header-inner` `0.83rem` weight 700 with an icon; open cards get a
+  3 px `var(--primary)` left border.
+* Form controls inside cards: label above or beside, `0.8rem` weight 600;
+  inputs / selects `var(--input-bg)` fill, `1px solid var(--border)`,
+  `border-radius: var(--radius-control)`, `padding: 7px 10px`, focus ring
+  `0 0 0 3px var(--primary-light)` with `border-color: var(--primary)`.
+* Switches use the `.switch` + `.slider-switch` pattern (track
+  `var(--track-bg)`, on = `var(--primary)`).
+
+### Footer actions (`.footer-actions`)
+`padding: 12px 16px; gap: 8px; border-top: 1px solid var(--border);
+box-shadow: 0 -2px 12px rgba(0,0,0,.07)`. A secondary button
+(`.btn-sec`: `var(--bg-panel)`, border, `var(--text-main)`) sized to content,
+then the primary call to action (`.btn-main`: `var(--primary)` fill, white,
+weight 700, `flex: 1`, 44 px tall, `border-radius: var(--radius-control)`) with
+an icon. The primary action is the one that produces paper: *Export Vector PDF*
+or *Print PDF*.
+
+### Preview toolbar (`.preview-toolbar`)
+`var(--bg-panel)`, bottom border, `var(--shadow-sm)`, `padding: 10px 20px 10px
+68px`, `min-height: 65px` (so the 40 px toggle at `top: 12px` is centred even
+when a product shows no page tabs), flex row, page tabs centred, tool cluster
+on the right. The row has
+`flex-wrap: wrap; gap: 10px 16px` so that, when a wide sidebar leaves the
+preview narrow, the tool cluster drops to a second row instead of running off
+the screen; `.page-btn` is `white-space: nowrap`.
+* `.page-tabs` / `.page-btn`: segmented control on `var(--input-bg)` with a
+  border, `border-radius: 10px`, buttons `padding: 8px 16px`, `0.85rem`,
+  weight 600, icon + label; active = panel fill + border + primary text.
+* `.quick-toggle`: 32 px tall bordered button, primary-coloured icon + label,
+  `aria-pressed`; off state is muted.
+* `.zoom-controls` (where the app has zoom): separated by a left border;
+  `.zoom-btn` 36 × 36 with Font Awesome `fa-minus` / `fa-plus`;
+  `.zoom-display` button with a small `fa-magnifying-glass` and the `%`
+  readout in `#zoom-level`; clicking it resets.
+* All toolbar buttons show a `2px solid var(--primary)` focus-visible outline.
+
+### Viewport and paper
+`.viewport`: `var(--bg-app)` background, `padding: 60px`, content centred.
+Paper: white, `var(--shadow-paper)`, no border radius.
+
+## 4. Copy
+
+UK English throughout (*colour*, *centre*, *organise*). Sentence case for
+labels and buttons (*Export Vector PDF* and other product names excepted);
+UPPERCASE only for section labels and pills.

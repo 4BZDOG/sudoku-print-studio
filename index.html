@@ -65,6 +65,7 @@
 
     :root {
       --bg-paper: #ffffff;
+      --paper-accent: #4f46e5; /* fixed: the sheet never follows the dark-mode primary */
       --ink-black: #111111;
       --ink-muted: #555555;
       --ink-light: #777777;
@@ -236,10 +237,12 @@
       background: rgba(255, 255, 255, 0.18);
     }
 
-    .brand-action--danger:hover {
-      color: #fff;
-      background: rgba(239, 68, 68, 0.35);
-      border-color: rgba(252, 165, 165, 0.5);
+    .brand-actions .brand-action--danger:hover,
+    .brand-actions .brand-action--danger:focus-visible {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(254, 202, 202, 0.35);
+      outline-color: #fecaca;
     }
 
     /* Scroll area, section labels, setting cards */
@@ -1306,7 +1309,7 @@
       padding: 0;
       margin: 0;
       border-radius: 0;
-      caret-color: var(--primary);
+      caret-color: var(--paper-accent);
       appearance: none;
       -webkit-appearance: none;
       position: relative;
@@ -1315,7 +1318,7 @@
 
     .cell-input:focus {
       background-color: #eff6ff;
-      box-shadow: inset 0 0 0 1.5pt var(--primary);
+      box-shadow: inset 0 0 0 1.5pt var(--paper-accent);
     }
 
     .cell-input.conflict {
@@ -1615,7 +1618,7 @@
   <aside aria-label="Puzzle settings">
     <div class="brand">
       <h1><span class="brand-icon" aria-hidden="true"><i class="fa-solid fa-table-cells"></i></span>Sudoku Print Studio</h1>
-      <div class="brand-actions" role="toolbar" aria-label="App actions">
+      <div class="brand-actions" role="group" aria-label="App actions">
         <button type="button" id="btn-dark" title="Switch to dark mode" aria-label="Toggle dark mode" aria-pressed="false">
           <i class="fa-solid fa-moon" aria-hidden="true"></i>
         </button>
@@ -1632,8 +1635,8 @@
         <summary><span class="card-header-inner"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i>Difficulty and set</span></summary>
         <div class="card-body">
           <label class="field">
-            <span class="field-label">Difficulty</span>
-            <select id="difficultySelect">
+            <span class="field-label" id="lbl-difficultySelect">Difficulty</span>
+            <select id="difficultySelect" aria-labelledby="lbl-difficultySelect">
               <option value="easy">Easy</option>
               <option value="medium" selected>Medium</option>
               <option value="hard">Hard</option>
@@ -1643,8 +1646,8 @@
           </label>
 
           <label class="field">
-            <span class="field-label">Class set</span>
-            <select id="batchSelect">
+            <span class="field-label" id="lbl-batchSelect">Class set</span>
+            <select id="batchSelect" aria-labelledby="lbl-batchSelect">
               <option value="auto" selected>Single Sheet (Auto)</option>
               <option value="5">5 Puzzles</option>
               <option value="10">10 Puzzles</option>
@@ -1674,16 +1677,16 @@
         <summary><span class="card-header-inner"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Sheet layout</span></summary>
         <div class="card-body">
           <label class="field">
-            <span class="field-label">Per page</span>
-            <select id="perPageSelect">
+            <span class="field-label" id="lbl-perPageSelect">Per page</span>
+            <select id="perPageSelect" aria-labelledby="lbl-perPageSelect">
               <option value="1">1 Puzzle</option>
               <option value="2" selected>2 Puzzles</option>
             </select>
           </label>
 
           <label class="field">
-            <span class="field-label">Layout</span>
-            <select id="duplexSelect">
+            <span class="field-label" id="lbl-duplexSelect">Layout</span>
+            <select id="duplexSelect" aria-labelledby="lbl-duplexSelect">
               <option value="off">Single-Sided (Puzzles Only)</option>
               <option value="solutions" selected>Back-to-Back: Solutions on Back</option>
               <option value="puzzles">Back-to-Back: Puzzles Both Sides</option>
@@ -1691,8 +1694,8 @@
           </label>
 
           <label class="field">
-            <span class="field-label">Paper</span>
-            <select id="paperSelect">
+            <span class="field-label" id="lbl-paperSelect">Paper</span>
+            <select id="paperSelect" aria-labelledby="lbl-paperSelect">
               <option value="safe" selected>Universal (Fits A4 &amp; Letter)</option>
               <option value="a4full">A4 Full-Page (297mm)</option>
               <option value="letter">US Letter (279mm)</option>

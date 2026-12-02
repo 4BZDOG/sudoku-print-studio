@@ -822,7 +822,10 @@
       flex-direction: column;
       align-items: safe center;
       gap: 24px;
-      padding: 24px 16px 64px;
+      /* DESIGN.md §3 frames the paper with 60px. The sides stay narrow because
+         Sudoku has no fit-to-width zoom: a 210mm sheet plus 120px would
+         overflow the preview at 1280px. */
+      padding: 60px 16px;
       /* Sheet typography is print metrics: keep the original stack, not the UI font. */
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--ink-black);

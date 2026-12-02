@@ -114,11 +114,19 @@ redefine these to different values.
 * `.brand-actions button`: **32 × 32**, `border-radius: 8px`, transparent,
   `rgba(255,255,255,.7)` icon; hover → white icon, `rgba(255,255,255,.15)` fill,
   `rgba(255,255,255,.2)` border. Order: *product pill (optional)*, dark mode,
-  save, load, `.brand-actions-sep`, reset (`.brand-action--danger`, red on
-  hover). A product without save/load omits them; reset is always last.
+  save, load, `.brand-actions-sep` (`rgba(255,255,255,.18)`), reset
+  (`.brand-action--danger`). A product without save/load omits them; reset is
+  always last.
+* Interaction states must read on the gradient: focus-visible is a **white**
+  2 px outline (offset 2 px), never `var(--primary)`; the reset button's
+  hover / focus is `#fecaca` text on `rgba(239,68,68,.25)` with a
+  `rgba(254,202,202,.35)` border, never a dark red.
 * An optional status/upgrade pill sits first in the actions: 26 px tall,
   `border-radius: 13px`, white background, `#4338ca` text, weight 700,
-  `0.7rem` uppercase. No version numbers in the band.
+  `0.7rem` uppercase, `padding: 0 10px`. At the default sidebar width it has
+  about **70 px**, so its text is one short word or two (*Go Pro*, *Pro*,
+  *School*); put the full wording in its `title`. No version numbers in the
+  band.
 
 ### Nav tabs (`.nav-tabs` / `.nav-tab`)
 Capsule segmented control: strip `padding: 7px 10px`, `background: var(--bg-app)`,
@@ -154,7 +162,12 @@ or *Print PDF*.
 
 ### Preview toolbar (`.preview-toolbar`)
 `var(--bg-panel)`, bottom border, `var(--shadow-sm)`, `padding: 10px 20px 10px
-68px`, flex row, page tabs centred, tool cluster on the right.
+68px`, `min-height: 65px` (so the 40 px toggle at `top: 12px` is centred even
+when a product shows no page tabs), flex row, page tabs centred, tool cluster
+on the right. The row has
+`flex-wrap: wrap; gap: 10px 16px` so that, when a wide sidebar leaves the
+preview narrow, the tool cluster drops to a second row instead of running off
+the screen; `.page-btn` is `white-space: nowrap`.
 * `.page-tabs` / `.page-btn`: segmented control on `var(--input-bg)` with a
   border, `border-radius: 10px`, buttons `padding: 8px 16px`, `0.85rem`,
   weight 600, icon + label; active = panel fill + border + primary text.

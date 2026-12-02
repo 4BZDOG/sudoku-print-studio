@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sudoku Print Studio &ndash; Printable A4 &amp; Letter Puzzles</title>
   <meta name="description" content="Free printable Sudoku generator for classrooms: unique puzzles at four difficulty levels, back-to-back solutions, teacher answer keys, A4 and US Letter." />
-  <meta name="theme-color" content="#1e40af" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231e40af'/%3E%3Cpath d='M11 5v22M21 5v22M5 11h22M5 21h22' stroke='white' stroke-width='2'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#4f46e5" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Cpath d='M11 5v22M21 5v22M5 11h22M5 21h22' stroke='white' stroke-width='2'/%3E%3C/svg%3E" />
   <style id="pageRuleStyle">
     @page {
       size: portrait;
@@ -14,15 +16,58 @@
     }
   </style>
   <style>
+    /* === SHARED SHELL TOKENS v1 — identical in maths-suite, puzzle-suite,
+           sudoku-print-studio. See DESIGN.md before changing. === */
     :root {
-      --bg-desk: #e9edf2;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #e0e7ff;
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --danger: #ef4444;
+      --success: #10b981;
+      --input-bg: #f8fafc;
+      --track-bg: #cbd5e1;
+      --hover-bg: rgba(15, 23, 42, .05);
+
+      --sidebar-width: 420px;
+      --radius: 12px;          /* cards, panels */
+      --radius-control: 8px;   /* buttons, inputs, selects */
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
+      --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+
+      --brand-gradient: linear-gradient(150deg, #4338ca 0%, #5b5cf6 55%, #7c7ef7 100%);
+    }
+    [data-theme="dark"] {
+      --primary: #818cf8;
+      --primary-hover: #a5b4fc;
+      --primary-light: #3730a3;
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --border: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --input-bg: #0f172a;
+      --track-bg: #475569;
+      --hover-bg: rgba(255, 255, 255, .06);
+      --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
+    }
+    /* === END SHARED SHELL TOKENS v1 === */
+
+    /* Product-specific UI typeface (screen chrome only; the sheet keeps its print stack). */
+    :root {
+      --font-ui: Inter, system-ui, sans-serif;
+    }
+
+    :root {
       --bg-paper: #ffffff;
       --ink-black: #111111;
       --ink-muted: #555555;
       --ink-light: #777777;
-      --accent: #1e40af;
-      --accent-hover: #1d4ed8;
-      --border-ui: #d1d5db;
       --user-digit: #2563eb;
       --conflict-fg: #dc2626;
       --conflict-bg: #fef2f2;
@@ -71,242 +116,712 @@
       box-sizing: border-box;
     }
 
+    /* ================= APP SHELL (SCREEN ONLY) — DESIGN.md §2–3 ================= */
+    html,
+    body {
+      height: 100%;
+    }
+
     body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg-desk);
-      color: var(--ink-black);
+      display: flex;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background: var(--bg-app);
+      color: var(--text-main);
+      color-scheme: light;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= TOOLBAR (SCREEN ONLY) ================= */
-    .toolbar-wrap {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: #ffffff;
-      border-bottom: 1px solid var(--border-ui);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    body[data-theme="dark"] {
+      color-scheme: dark;
     }
 
-    .toolbar {
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 10px 16px 8px;
+    /* ----- Sidebar ----- */
+    aside {
+      position: relative;
+      z-index: 50;
+      width: var(--sidebar-width);
+      height: 100%;
+      min-height: 0;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.04);
+      transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    .toolbar-row {
+    body.sidebar-closed aside {
+      margin-left: calc(var(--sidebar-width) * -1);
+    }
+
+    /* Brand band */
+    .brand {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 14px;
-    }
-
-    .toolbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 10px;
+      padding: 14px 16px 14px 20px;
+      background: var(--brand-gradient);
+      flex-shrink: 0;
     }
 
-    .brand {
+    .brand h1 {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
       font-weight: 800;
-      font-size: 1.05rem;
-      letter-spacing: -0.02em;
-      margin-right: 4px;
-      color: var(--ink-black);
+      letter-spacing: -0.01em;
+      color: #fff;
+      white-space: nowrap;
     }
 
-    label.ctrl {
+    .brand .brand-icon {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      color: #374151;
+      justify-content: center;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      color: #fff;
+      font-size: 1rem;
     }
 
-    select,
-    input[type="number"],
-    input[type="text"].toolbar-text {
-      font-family: inherit;
-      font-size: 0.83rem;
-      font-weight: 500;
-      padding: 5px 9px;
-      border: 1px solid var(--border-ui);
-      border-radius: 6px;
-      background: #fff;
-      color: var(--ink-black);
+    .brand-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
-    select {
+    .brand-actions button {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
       cursor: pointer;
+      transition: color 0.2s, background 0.2s, border-color 0.2s;
     }
 
-    input[type="number"] {
-      width: 62px;
-      text-align: center;
+    .brand-actions button:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
-    input[type="text"].toolbar-text {
-      width: 148px;
+    .brand-actions button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
     }
 
-    .checkbox-ctrl {
-      display: inline-flex;
+    .brand-actions-sep {
+      width: 1px;
+      height: 18px;
+      margin: 0 4px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .brand-action--danger:hover {
+      color: #fff;
+      background: rgba(239, 68, 68, 0.35);
+      border-color: rgba(252, 165, 165, 0.5);
+    }
+
+    /* Scroll area, section labels, setting cards */
+    .scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px 16px;
+    }
+
+    .section-label {
+      display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.83rem;
-      font-weight: 500;
-      color: #374151;
+      margin: 16px 0 8px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+    }
+
+    .section-label:first-child {
+      margin-top: 2px;
+    }
+
+    .section-label::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      opacity: 0.65;
+    }
+
+    .setting-card {
+      margin-bottom: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: box-shadow 0.2s;
+    }
+
+    .setting-card[open] {
+      box-shadow: inset 3px 0 0 var(--primary), var(--shadow-sm);
+    }
+
+    .setting-card > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      list-style: none;
       cursor: pointer;
       user-select: none;
     }
 
-    .checkbox-ctrl.disabled {
+    .setting-card > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .setting-card > summary::after {
+      content: "\f078";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: transform 0.2s;
+    }
+
+    .setting-card[open] > summary::after {
+      transform: rotate(180deg);
+    }
+
+    .setting-card[open] > summary {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .card-header-inner i {
+      width: 16px;
+      text-align: center;
+      color: var(--primary);
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    /* Form controls (sidebar only; sheet controls are unaffected) */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    aside select,
+    aside input[type="text"],
+    aside input[type="number"] {
+      width: 100%;
+      margin: 0;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    aside select {
+      cursor: pointer;
+    }
+
+    aside select:focus,
+    aside input[type="text"]:focus,
+    aside input[type="number"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    /* Switch rows (checkbox inside a .switch, ids stay on the input) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .toggle-row.disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .checkbox-ctrl input {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--accent);
-      cursor: pointer;
+    .toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
     }
 
-    button.btn {
-      font-family: inherit;
-      font-size: 0.83rem;
+    .toggle-text strong {
+      font-size: 0.85rem;
       font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--border-ui);
-      background: #fff;
-      color: #1f2937;
+      color: var(--text-main);
+    }
+
+    .toggle-text small {
+      font-size: 0.74rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    /* The real checkbox is a transparent overlay on the track: it keeps a real
+       box (so it is visible to assistive tech and automation) and takes the click. */
+    .switch input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      z-index: 1;
+      opacity: 0;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
     }
 
-    button.btn:hover:not(:disabled) {
-      background: #f3f4f6;
+    .switch input:disabled {
+      cursor: not-allowed;
     }
 
-    button.btn:disabled {
-      opacity: 0.55;
-      cursor: wait;
+    .slider-switch {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      background-color: var(--track-bg);
+      cursor: pointer;
+      transition: background-color 0.3s;
     }
 
-    button.btn.primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
+    .slider-switch::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      bottom: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s;
     }
 
-    button.btn.primary:hover:not(:disabled) {
-      background: var(--accent-hover);
+    .switch input:checked + .slider-switch {
+      background-color: var(--primary);
     }
 
-    button.btn.active {
-      background: #eff6ff;
-      border-color: var(--accent);
-      color: var(--accent);
+    .switch input:checked + .slider-switch::before {
+      transform: translateX(20px);
+    }
+
+    .switch input:focus-visible + .slider-switch {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .switch input:disabled + .slider-switch,
+    .toggle-row.disabled .slider-switch {
+      cursor: not-allowed;
+    }
+
+    /* Print summary as an info callout */
+    .info-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .info-callout > i {
+      margin-top: 2px;
+      color: var(--primary);
     }
 
     .print-tip {
-      max-width: 1260px;
-      margin: 0 auto;
-      padding: 2px 16px 9px;
-      font-size: 0.79rem;
-      color: #4b5563;
-      line-height: 1.45;
-      border-top: 1px solid #f3f4f6;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text-muted);
     }
 
     .print-tip strong {
-      color: #111827;
+      font-weight: 600;
+      color: var(--text-main);
     }
 
-    /* ================= PROGRESS BANNER & QUICK NAV ================= */
-    .progress-banner {
-      background: #ffffff;
-      border: 1px solid var(--border-ui);
+    /* Footer actions */
+    .footer-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.07);
+    }
+
+    .btn-sec,
+    .btn-main {
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 16px;
+      font: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border-radius: var(--radius-control);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-sec {
+      flex: 0 0 auto;
+      color: var(--text-main);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sec:hover:not(:disabled) {
+      background: var(--input-bg);
+      border-color: var(--text-muted);
+    }
+
+    .btn-main {
+      flex: 1;
+      color: #fff;
+      font-weight: 700;
+      background: var(--primary);
+      border: none;
+      box-shadow: 0 2px 4px -1px rgba(79, 70, 229, 0.3);
+    }
+
+    .btn-main:hover:not(:disabled) {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 8px -2px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-sec:disabled,
+    .btn-main:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sec:focus-visible,
+    .btn-main:focus-visible,
+    .quick-toggle:focus-visible,
+    .page-btn:focus-visible,
+    .toggle-sidebar:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* ----- Workspace (preview toolbar + viewport) ----- */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .preview-toolbar {
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 12px 16px;
+      padding: 10px 20px 10px 68px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-tabs {
+      grid-column: 2;
+      display: none;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 28px 36px;
-      text-align: center;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .page-tabs.visible {
+      display: inline-flex;
+    }
+
+    .nav-count {
+      padding: 0 10px 0 8px;
+      margin-right: 2px;
+      border-right: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .page-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .page-btn i {
+      font-size: 0.75rem;
+      opacity: 0.8;
+    }
+
+    .page-btn:hover {
+      color: var(--text-main);
+      background: var(--hover-bg);
+    }
+
+    .preview-tools {
+      grid-column: 3;
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-toggle {
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      color: var(--primary);
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .quick-toggle:hover {
+      background: var(--primary-light);
+    }
+
+    /* Off state is muted; pressed (answers shown) reads as an active toggle. */
+    .quick-toggle[aria-pressed="false"] {
+      color: var(--text-muted);
+    }
+
+    .quick-toggle.active,
+    .quick-toggle[aria-pressed="true"] {
+      color: var(--primary);
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    /* Sheets scroll here, not the window */
+    .viewport {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      background: var(--bg-app);
+    }
+
+    /* Sidebar toggle */
+    .toggle-sidebar {
+      position: fixed;
+      top: 12px;
+      left: calc(var(--sidebar-width) + 12px);
+      z-index: 100;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s, box-shadow 0.2s;
+    }
+
+    body.sidebar-closed .toggle-sidebar {
+      left: 12px;
+    }
+
+    .toggle-sidebar:hover {
+      transform: scale(1.06);
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.45);
+    }
+
+    /* Toolbar wraps to two rows when the workspace is narrow */
+    @media (max-width: 1100px) {
+      .preview-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+      }
+
+      .page-tabs,
+      .preview-tools {
+        grid-column: 1;
+      }
+
+      .preview-tools {
+        justify-self: end;
+      }
+    }
+
+    /* Narrow screens: sidebar becomes an off-canvas drawer, starts closed */
+    @media (max-width: 900px) {
+      aside {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        height: auto;
+        width: min(85%, 400px);
+        z-index: 200;
+        margin-left: 0;
+        box-shadow: 8px 0 24px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.3s;
+      }
+
+      body.sidebar-closed aside {
+        margin-left: 0;
+        transform: translateX(-100%);
+        visibility: hidden;
+      }
+
+      .toggle-sidebar {
+        left: calc(min(85%, 400px) + 12px);
+        z-index: 210;
+      }
+
+      body.sidebar-closed .toggle-sidebar {
+        left: 12px;
+      }
+    }
+
+    /* Generation progress (rendered into the sheets container) */
+    .progress-banner {
+      font-family: var(--font-ui);
       font-size: 0.95rem;
       font-weight: 600;
-      color: #1f2937;
+      color: var(--text-main);
+      text-align: center;
+      padding: 28px 36px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-card);
     }
 
     .progress-bar-track {
       width: 240px;
+      max-width: 100%;
       height: 8px;
-      background: #e5e7eb;
+      margin: 12px auto 0;
+      background: var(--track-bg);
       border-radius: 999px;
       overflow: hidden;
-      margin: 12px auto 0;
     }
 
     .progress-bar-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: var(--primary);
       transition: width 0.1s ease-out;
-    }
-
-    .quick-nav {
-      position: fixed;
-      right: 18px;
-      bottom: 18px;
-      z-index: 90;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border-ui);
-      border-radius: 999px;
-      padding: 6px 10px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
-      display: none;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    .quick-nav.visible {
-      display: inline-flex;
-    }
-
-    .quick-nav button {
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border-ui);
-      background: #ffffff;
-      color: #1f2937;
-      cursor: pointer;
-    }
-
-    .quick-nav button:hover {
-      background: #f3f4f6;
     }
 
     /* ================= PAPER PREVIEW ================= */
     .sheets-container {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: safe center;
       gap: 24px;
       padding: 24px 16px 64px;
+      /* Sheet typography is print metrics: keep the original stack, not the UI font. */
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink-black);
     }
 
     .sheet {
@@ -790,7 +1305,7 @@
       padding: 0;
       margin: 0;
       border-radius: 0;
-      caret-color: var(--accent);
+      caret-color: var(--primary);
       appearance: none;
       -webkit-appearance: none;
       position: relative;
@@ -799,7 +1314,7 @@
 
     .cell-input:focus {
       background-color: #eff6ff;
-      box-shadow: inset 0 0 0 1.5pt var(--accent);
+      box-shadow: inset 0 0 0 1.5pt var(--primary);
     }
 
     .cell-input.conflict {
@@ -988,14 +1503,35 @@
 
     /* ================= PRINT STYLES (ZERO OVERFLOW / ZERO BLANK PAGES) ================= */
     @media print {
+      .workspace {
+        display: block;
+        height: auto;
+        overflow: visible;
+      }
+
+      .viewport {
+        flex: none;
+        height: auto;
+        overflow: visible;
+        padding: 0;
+        background: none;
+      }
+    }
+
+    @media print {
+      html,
       body {
+        height: auto;
+        overflow: visible;
+        display: block;
         background: #ffffff;
         margin: 0;
         padding: 0;
       }
 
-      .toolbar-wrap,
-      .quick-nav,
+      aside,
+      .preview-toolbar,
+      .toggle-sidebar,
       .progress-banner,
       .sheet-badge,
       .solved-pill,
@@ -1059,15 +1595,43 @@
     </div>
   </noscript>
 
-  <!-- SCREEN TOOLBAR -->
-  <header class="toolbar-wrap">
-    <div class="toolbar">
-      <div class="toolbar-row">
-        <div class="toolbar-group">
-          <span class="brand">Sudoku Print Studio</span>
+  <script>
+    /* Apply the saved theme before first paint. Key matches STORAGE_KEY below. */
+    try {
+      if (JSON.parse(localStorage.getItem("sudoku_print_studio_prefs_v2") || "{}").darkMode === true) {
+        document.body.setAttribute("data-theme", "dark");
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+  </script>
 
-          <label class="ctrl">
-            Difficulty
+  <!-- APP SHELL: sidebar (aside) + workspace. Shared chrome per DESIGN.md. -->
+  <button type="button" class="toggle-sidebar" id="sidebarToggle" title="Toggle sidebar" aria-label="Toggle sidebar" aria-expanded="true">
+    <i class="fa-solid fa-bars" aria-hidden="true"></i>
+  </button>
+
+  <aside aria-label="Puzzle settings">
+    <div class="brand">
+      <h1><span class="brand-icon" aria-hidden="true"><i class="fa-solid fa-table-cells"></i></span>Sudoku Print Studio</h1>
+      <div class="brand-actions" role="toolbar" aria-label="App actions">
+        <button type="button" id="btn-dark" title="Switch to dark mode" aria-label="Toggle dark mode" aria-pressed="false">
+          <i class="fa-solid fa-moon" aria-hidden="true"></i>
+        </button>
+        <span class="brand-actions-sep" aria-hidden="true"></span>
+        <button type="button" id="btn-reset" class="brand-action--danger" title="Reset saved settings" aria-label="Reset saved settings">
+          <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <div class="section-label">Puzzles</div>
+      <details class="setting-card" open>
+        <summary><span class="card-header-inner"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i>Difficulty and set</span></summary>
+        <div class="card-body">
+          <label class="field">
+            <span class="field-label">Difficulty</span>
             <select id="difficultySelect">
               <option value="easy">Easy</option>
               <option value="medium" selected>Medium</option>
@@ -1077,8 +1641,8 @@
             </select>
           </label>
 
-          <label class="ctrl">
-            Class Set
+          <label class="field">
+            <span class="field-label">Class set</span>
             <select id="batchSelect">
               <option value="auto" selected>Single Sheet (Auto)</option>
               <option value="5">5 Puzzles</option>
@@ -1097,20 +1661,27 @@
             min="1"
             max="30"
             value="12"
+            placeholder="Number of puzzles (1–30)"
             aria-label="Number of unique puzzles (1 to 30)"
             style="display:none;"
           />
+        </div>
+      </details>
 
-          <label class="ctrl">
-            Per Page
+      <div class="section-label">Layout</div>
+      <details class="setting-card" open>
+        <summary><span class="card-header-inner"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>Sheet layout</span></summary>
+        <div class="card-body">
+          <label class="field">
+            <span class="field-label">Per page</span>
             <select id="perPageSelect">
               <option value="1">1 Puzzle</option>
               <option value="2" selected>2 Puzzles</option>
             </select>
           </label>
 
-          <label class="ctrl">
-            Layout
+          <label class="field">
+            <span class="field-label">Layout</span>
             <select id="duplexSelect">
               <option value="off">Single-Sided (Puzzles Only)</option>
               <option value="solutions" selected>Back-to-Back: Solutions on Back</option>
@@ -1118,8 +1689,8 @@
             </select>
           </label>
 
-          <label class="ctrl">
-            Paper
+          <label class="field">
+            <span class="field-label">Paper</span>
             <select id="paperSelect">
               <option value="safe" selected>Universal (Fits A4 &amp; Letter)</option>
               <option value="a4full">A4 Full-Page (297mm)</option>
@@ -1127,54 +1698,87 @@
             </select>
           </label>
         </div>
+      </details>
 
-        <div class="toolbar-group">
-          <button class="btn" id="newPuzzlesBtn">New Puzzles</button>
-          <button class="btn" id="togglePreviewBtn">Show Answers</button>
-          <button class="btn" id="clearInputsBtn" style="display:none;">Clear Entries</button>
-          <button class="btn primary" id="printBtn">Print PDF</button>
+      <div class="section-label">Answers</div>
+      <details class="setting-card" open>
+        <summary><span class="card-header-inner"><i class="fa-solid fa-key" aria-hidden="true"></i>Answer keys</span></summary>
+        <div class="card-body">
+          <label class="toggle-row" id="miniKeyLabel" title="Adds a small upside-down answer key inside each puzzle card">
+            <span class="toggle-text">
+              <strong>Mini key</strong>
+              <small>Small upside-down answer key inside each puzzle card</small>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="miniKeyCheck" />
+              <span class="slider-switch" aria-hidden="true"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row" id="masterKeyLabel" title="Adds compact 6-per-page teacher answer sheets at the end of the PDF">
+            <span class="toggle-text">
+              <strong>Answer key at end</strong>
+              <small>Compact 6-per-page teacher answer sheets after the puzzles</small>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="masterKeyCheck" />
+              <span class="slider-switch" aria-hidden="true"></span>
+            </span>
+          </label>
         </div>
-      </div>
+      </details>
 
-      <div class="toolbar-row">
-        <div class="toolbar-group">
-          <label class="ctrl" title="Optional custom header printed on each puzzle (e.g. class or date)">
-            Label
+      <div class="section-label">Header</div>
+      <details class="setting-card" open>
+        <summary><span class="card-header-inner"><i class="fa-solid fa-tag" aria-hidden="true"></i>Custom label</span></summary>
+        <div class="card-body">
+          <label class="field" title="Optional custom header printed on each puzzle (e.g. class or date)">
+            <span class="field-label">Label</span>
             <input
               type="text"
               id="customLabelInput"
-              class="toolbar-text"
               maxlength="32"
               placeholder="Optional (e.g. Class 7B)"
             />
           </label>
-
-          <label class="checkbox-ctrl" id="miniKeyLabel" title="Adds a small upside-down answer key inside each puzzle card">
-            <input type="checkbox" id="miniKeyCheck" />
-            Mini Key
-          </label>
-
-          <label class="checkbox-ctrl" id="masterKeyLabel" title="Adds compact 6-per-page teacher answer sheets at the end of the PDF">
-            <input type="checkbox" id="masterKeyCheck" />
-            Answer Key at End
-          </label>
         </div>
+      </details>
+
+      <div class="info-callout">
+        <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+        <div class="print-tip" id="printTip"></div>
       </div>
     </div>
 
-    <div class="print-tip" id="printTip"></div>
-  </header>
+    <div class="footer-actions">
+      <button type="button" class="btn-sec" id="newPuzzlesBtn"><i class="fa-solid fa-rotate" aria-hidden="true"></i>New puzzles</button>
+      <button type="button" class="btn-main" id="printBtn"><i class="fa-solid fa-print" aria-hidden="true"></i><span class="btn-label">Print PDF</span></button>
+    </div>
+  </aside>
 
-  <!-- GENERATED SHEETS -->
-  <main class="sheets-container" id="sheetsContainer"></main>
+  <div class="workspace">
+    <div class="preview-toolbar">
+      <nav class="page-tabs" id="quickNav" aria-label="Page navigation">
+        <span class="nav-count" id="quickNavCount"></span>
+        <button type="button" class="page-btn" id="navTopBtn"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i>Top</button>
+        <button type="button" class="page-btn" id="navKeyBtn" style="display:none;"><i class="fa-solid fa-key" aria-hidden="true"></i>Answer key</button>
+        <button type="button" class="page-btn" id="navBottomBtn"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>Bottom</button>
+      </nav>
 
-  <!-- SCREEN QUICK-NAV FOR MULTI-PAGE CLASS SETS -->
-  <nav class="quick-nav" id="quickNav" aria-label="Page navigation">
-    <span id="quickNavCount"></span>
-    <button type="button" id="navTopBtn">↑ Top</button>
-    <button type="button" id="navKeyBtn" style="display:none;">Answer Key</button>
-    <button type="button" id="navBottomBtn">↓ Bottom</button>
-  </nav>
+      <div class="preview-tools" role="group" aria-label="Preview options">
+        <button type="button" class="quick-toggle" id="togglePreviewBtn" aria-pressed="false">
+          <i class="fa-solid fa-eye" aria-hidden="true"></i><span class="quick-toggle-label">Show answers</span>
+        </button>
+        <button type="button" class="quick-toggle" id="clearInputsBtn" style="display:none;">
+          <i class="fa-solid fa-eraser" aria-hidden="true"></i><span class="quick-toggle-label">Clear entries</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="viewport" id="viewport">
+      <main class="sheets-container" id="sheetsContainer"></main>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -1574,6 +2178,13 @@
       const navTopBtn = document.getElementById("navTopBtn");
       const navKeyBtn = document.getElementById("navKeyBtn");
       const navBottomBtn = document.getElementById("navBottomBtn");
+      const printBtnLabel = printBtn.querySelector(".btn-label");
+      const togglePreviewLabel = togglePreviewBtn.querySelector(".quick-toggle-label");
+      const togglePreviewIcon = togglePreviewBtn.querySelector("i");
+      const viewportEl = document.getElementById("viewport");
+      const sidebarToggle = document.getElementById("sidebarToggle");
+      const darkToggleBtn = document.getElementById("btn-dark");
+      const resetBtn = document.getElementById("btn-reset");
 
       const state = {
         puzzles: [],
@@ -1628,7 +2239,8 @@
             paper: paperSelect.value,
             miniKey: miniKeyCheck.checked,
             masterKey: masterKeyCheck.checked,
-            customLabel: customLabelInput.value.trim()
+            customLabel: customLabelInput.value.trim(),
+            darkMode: document.body.getAttribute("data-theme") === "dark"
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
         } catch (_) {
@@ -1642,14 +2254,14 @@
         if (mode === "a4full") {
           document.body.classList.add("paper-a4full");
           pageRuleStyle.textContent = `@page { size: A4 portrait; margin: 16mm 10mm 13mm; }`;
-          printBtn.textContent = "Print A4";
+          printBtnLabel.textContent = "Print A4";
         } else if (mode === "letter") {
           document.body.classList.add("paper-letter");
           pageRuleStyle.textContent = `@page { size: letter portrait; margin: 14mm 10mm 12mm; }`;
-          printBtn.textContent = "Print Letter";
+          printBtnLabel.textContent = "Print Letter";
         } else {
           pageRuleStyle.textContent = `@page { size: portrait; margin: 14mm 10mm 12mm; }`;
-          printBtn.textContent = "Print PDF";
+          printBtnLabel.textContent = "Print PDF";
         }
       }
 
@@ -1789,9 +2401,11 @@
 
       function updateToolbarState(pageCount, hasMasterKey) {
         customCountInput.style.display = batchSelect.value === "custom" ? "inline-block" : "none";
-        clearInputsBtn.style.display = hasAnyUserInputs() ? "inline-block" : "none";
+        clearInputsBtn.style.display = hasAnyUserInputs() ? "inline-flex" : "none";
         togglePreviewBtn.classList.toggle("active", state.showOnScreenAnswers);
-        togglePreviewBtn.textContent = state.showOnScreenAnswers ? "Hide Answers" : "Show Answers";
+        togglePreviewBtn.setAttribute("aria-pressed", String(state.showOnScreenAnswers));
+        togglePreviewIcon.className = state.showOnScreenAnswers ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
+        togglePreviewLabel.textContent = state.showOnScreenAnswers ? "Hide answers" : "Show answers";
 
         const duplex = duplexSelect.value;
         const perPage = parseInt(perPageSelect.value, 10);
@@ -1834,7 +2448,7 @@
 
         if (pageCount >= 3 && !state.isGenerating) {
           quickNavCount.textContent = `${pageCount} pages`;
-          navKeyBtn.style.display = hasMasterKey ? "inline-block" : "none";
+          navKeyBtn.style.display = hasMasterKey ? "inline-flex" : "none";
           quickNav.classList.add("visible");
         } else {
           quickNav.classList.remove("visible");
@@ -1959,7 +2573,7 @@
           solvedPill.classList.toggle("visible", isSolved);
         }
 
-        clearInputsBtn.style.display = hasAnyUserInputs() ? "inline-block" : "none";
+        clearInputsBtn.style.display = hasAnyUserInputs() ? "inline-flex" : "none";
       }
 
       function setHighlight(puzzleObj, idx) {
@@ -2700,7 +3314,7 @@
       });
 
       navTopBtn.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        viewportEl.scrollTo({ top: 0, behavior: "smooth" });
       });
 
       navKeyBtn.addEventListener("click", () => {
@@ -2709,11 +3323,50 @@
       });
 
       navBottomBtn.addEventListener("click", () => {
-        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        viewportEl.scrollTo({ top: viewportEl.scrollHeight, behavior: "smooth" });
+      });
+
+      /* ---------- Sidebar, theme and reset (screen chrome only) ---------- */
+      const narrowMQ = window.matchMedia("(max-width: 900px)");
+
+      function setSidebarOpen(open) {
+        document.body.classList.toggle("sidebar-closed", !open);
+        sidebarToggle.setAttribute("aria-expanded", String(open));
+      }
+
+      sidebarToggle.addEventListener("click", () => {
+        setSidebarOpen(document.body.classList.contains("sidebar-closed"));
+      });
+
+      function setDarkMode(on, save) {
+        if (on) document.body.setAttribute("data-theme", "dark");
+        else document.body.removeAttribute("data-theme");
+        const icon = darkToggleBtn.querySelector("i");
+        if (icon) icon.className = on ? "fa-solid fa-sun" : "fa-solid fa-moon";
+        darkToggleBtn.setAttribute("aria-pressed", String(on));
+        darkToggleBtn.title = on ? "Switch to light mode" : "Switch to dark mode";
+        if (save) savePreferences();
+      }
+
+      darkToggleBtn.addEventListener("click", () => {
+        setDarkMode(document.body.getAttribute("data-theme") !== "dark", true);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        if (!window.confirm("Reset all saved settings to their defaults? This cannot be undone.")) return;
+        clearTimeout(labelTimer);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {
+          // Ignore storage errors
+        }
+        window.location.reload();
       });
 
       // Initialize
       loadPreferences();
+      setDarkMode(document.body.getAttribute("data-theme") === "dark", false);
+      setSidebarOpen(!narrowMQ.matches);
       applyPaperSize();
       generateNewSet();
     })();

@@ -5,8 +5,9 @@ and `sudoku-print-studio`. It is the contract that keeps the three tools
 looking and behaving like one product family. If you change the shell in one
 repo, change it in all three and update this file in all three.
 
-Scope: the **screen chrome** (sidebar, toolbar, controls). The printed sheet /
-PDF is each product's own business and is *not* governed by this file.
+Scope: the **screen chrome** (sidebar, toolbar, controls). The layout of the
+printed sheet / PDF is each product's own business; only the colour rule in
+§4 *Print colour* applies to it.
 
 Desktop is the primary target (≥ 901 px wide, typically 1280–1920 px). Narrow
 screens must keep working, but are not designed for first.
@@ -84,11 +85,18 @@ redefine these to different values.
   textareas use `--border-control`; switch and slider tracks use `--track-bg`
   (`#7c8aa0` light: 3.5:1 on white, 3.35:1 on `--input-bg`; `#6b7a90` dark:
   3.35:1 on `#1e293b`, 4.1:1 on `#0f172a`).
-* **Automated check**: `tools/contrast-check.mjs` (identical in all three
-  repos) loads the app in Chromium in both themes, walks every sidebar tab and
-  fails on chrome text below AA or a control edge / switch track below 3:1. CI
-  runs it on every pull request together with a CSS syntax check
-  (`tools/css-check.mjs`).
+* **Automated checks** (scripts identical in all three repos, run by CI on
+  every pull request):
+  * `tools/contrast-check.mjs` loads the app in Chromium in both themes, walks
+    every sidebar tab and fails on chrome text below AA or a control edge /
+    switch track below 3:1. A scenario with `"paper": true` in
+    `tools/contrast-check.config.json` scans the preview sheet instead,
+    against the print rule in §4.
+  * `tools/css-check.mjs` parses the stylesheet with esbuild and fails on any
+    syntax problem.
+  * `tools/tokens-check.mjs` fails unless the stylesheet carries the token
+    block above **byte for byte**, as one block, read straight from this
+    file. Product tokens go in a separate `:root` / dark rule after it.
 * **Theme switch**: `data-theme="dark"` on `<body>`, toggled by a moon / sun
   button in the brand band, persisted with the app's other settings. The
   printed sheet / preview paper stays white in dark mode.
@@ -207,14 +215,36 @@ the screen; `.page-btn` is `white-space: nowrap`.
   view, not capped at 100 %; on screens ≤ 900 px wide it fits the width only).
   The switch is decided by a mode flag, not by the current number, so a click
   always changes something, and whole-page mode re-fits when the window or
-  sidebar changes size.
+  sidebar changes size. In whole-page mode the sheet keeps no bottom gap, so
+  the viewport never gains a scrollbar; `−` / `+` step from the zoom on screen
+  and leave whole-page mode. The fitted zoom is never saved as the user's
+  preferred zoom.
 * All toolbar buttons show a `2px solid var(--primary)` focus-visible outline.
 
 ### Viewport and paper
 `.viewport`: `var(--bg-app)` background, `padding: 60px`, content centred.
 Paper: white, `var(--shadow-paper)`, no border radius.
 
-## 4. Copy
+## 4. Print colour
+
+Schools mostly print in greyscale, and contrast is a luminance ratio, so text
+that reaches 4.5:1 on white stays readable when the colour is gone.
+
+* **Text on the sheet** — screen preview and PDF alike — reaches **4.5:1**
+  against the paper or the tint it sits on, whatever its size. That includes
+  labels, numbers, chips, answer-key letters and diagram labels.
+* **Bright accents are for marks, not words**: bars, rules, dots, outlines,
+  fills and icons keep the product hue; lettering in that hue uses its darker
+  (Tailwind 700) shade — emerald `#047857`, amber `#b45309`, red `#b91c1c`,
+  teal `#0f766e`, indigo `#4f46e5` / `#4338ca`, blue `#1d4ed8`. White text on
+  a coloured chip needs the same 4.5:1, so chip fills use those shades too.
+* **Secondary grey text** is `#64748b` (4.8:1) or darker, never `#94a3b8`,
+  `#9ca3af` or `#777`.
+* **Paper colours are fixed**: the sheet stays white in dark mode, so text on
+  it uses literal paper colours, not shell tokens such as `--text-muted` or
+  `--primary`, which turn pale in dark mode.
+
+## 5. Copy
 
 UK English throughout (*colour*, *centre*, *organise*). Sentence case for
 labels and buttons (*Export Vector PDF* and other product names excepted);

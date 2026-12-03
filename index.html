@@ -16,53 +16,53 @@
     }
   </style>
   <style>
-    /* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
-           sudoku-print-studio. See DESIGN.md before changing. === */
-    :root {
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --primary-light: #e0e7ff;
-      --bg-app: #f1f5f9;
-      --bg-panel: #ffffff;
-      --border: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --danger: #ef4444;
-      --success: #10b981;
-      --input-bg: #f8fafc;
-      --track-bg: #7c8aa0;          /* switch/slider tracks: 3:1 on panel */
-      --border-control: #7c8aa0;     /* input/select/textarea edges: 3:1 */
-      --hover-bg: rgba(15, 23, 42, .05);
-      --primary-fill: #4f46e5;        /* fills under white text/icons */
-      --primary-fill-hover: #4338ca;
+/* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
+       sudoku-print-studio. See DESIGN.md before changing. === */
+:root {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-light: #e0e7ff;
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --border: #cbd5e1;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --danger: #ef4444;
+    --success: #10b981;
+    --input-bg: #f8fafc;
+    --track-bg: #7c8aa0;          /* switch/slider tracks: 3:1 on panel */
+    --border-control: #7c8aa0;     /* input/select/textarea edges: 3:1 */
+    --hover-bg: rgba(15, 23, 42, .05);
+    --primary-fill: #4f46e5;        /* fills under white text/icons */
+    --primary-fill-hover: #4338ca;
 
-      --sidebar-width: 420px;
-      --radius: 12px;          /* cards, panels */
-      --radius-control: 8px;   /* buttons, inputs, selects */
-      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
-      --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-      --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
+    --sidebar-width: 420px;
+    --radius: 12px;          /* cards, panels */
+    --radius-control: 8px;   /* buttons, inputs, selects */
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
+    --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
 
-      --brand-gradient: linear-gradient(150deg, #4338ca 0%, #4f46e5 55%, #5b5cf6 100%);
-    }
-    [data-theme="dark"] {
-      --primary: #818cf8;
-      --primary-hover: #a5b4fc;
-      --primary-light: #3730a3;
-      --bg-app: #0f172a;
-      --bg-panel: #1e293b;
-      --border: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #cbd5e1;
-      --input-bg: #0f172a;
-      --track-bg: #6b7a90;
-      --border-control: #6b7a90;
-      --hover-bg: rgba(255, 255, 255, .06);
-      --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
-      --primary-fill-hover: #4338ca;
-      --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
-    }
-    /* === END SHARED SHELL TOKENS v3 === */
+    --brand-gradient: linear-gradient(150deg, #4338ca 0%, #4f46e5 55%, #5b5cf6 100%);
+}
+[data-theme="dark"] {
+    --primary: #818cf8;
+    --primary-hover: #a5b4fc;
+    --primary-light: #3730a3;
+    --bg-app: #0f172a;
+    --bg-panel: #1e293b;
+    --border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #cbd5e1;
+    --input-bg: #0f172a;
+    --track-bg: #6b7a90;
+    --border-control: #6b7a90;
+    --hover-bg: rgba(255, 255, 255, .06);
+    --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
+    --primary-fill-hover: #4338ca;
+    --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
+}
+/* === END SHARED SHELL TOKENS v3 === */
 
     /* Product-specific UI typeface (screen chrome only; the sheet keeps its print stack). */
     :root {
@@ -74,7 +74,7 @@
       --paper-accent: #4f46e5; /* fixed: the sheet never follows the dark-mode primary */
       --ink-black: #111111;
       --ink-muted: #555555;
-      --ink-light: #777777;
+      --ink-light: #666666;   /* 5.7:1: #777 was 4.48, below 4.5 and faint on a greyscale printer */
       --user-digit: #2563eb;
       --conflict-fg: #dc2626;
       --conflict-bg: #fef2f2;
@@ -853,7 +853,7 @@
       top: 5mm;
       right: 12mm;
       font-size: 8.5pt;
-      color: #9ca3af;
+      color: #64748b;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;

@@ -3,8 +3,21 @@
   "page": "index.html",
   "settle": 1500,
   "skip": [],
-  "allow": [],
+  "allow": [
+    {
+      "selector": ".cell-input",
+      "reason": "sudoku answer cells are bounded by the printed grid lines (#111 on white), not by a field border; the focused cell gets a 1.5pt accent ring"
+    }
+  ],
   "scenarios": [
-    { "name": "main" }
+    {
+      "name": "main"
+    },
+    {
+      "name": "paper: sheets",
+      "scope": "#sheetsContainer",
+      "scroll": "#viewport",
+      "paper": true
+    }
   ]
 }

@@ -13,8 +13,10 @@
 //   controls  WCAG 1.4.11 3:1 for the edge of a text field / select / textarea
 //                         and for a switch track, against the panel behind it
 //
-// The printed paper (.page, .sheet) is skipped: it is print content, not
-// chrome. Gradients are judged at their lightest stop (the worst case).
+// The paper (.page, .sheet) is skipped unless a scenario sets "paper": true;
+// then the worksheet's own text is checked too (it prints, so it must read in
+// greyscale: the 4.5:1 luminance ratio is exactly what survives a mono
+// printer). Gradients are judged at both extremes, keeping the worse.
 // Disabled controls are listed but exempt, as WCAG allows. Exit code 1 on any
 // failure.
 //
@@ -22,7 +24,8 @@
 // to wait after load), skip (extra selectors never scanned), allow
 // [{ selector, reason }] (reported as exempt with the reason instead of
 // failing: keep it short and justify every entry), scenarios
-// [{ name, setup (JS run in the page), scope (selector to scan), tabs (bool) }].
+// [{ name, setup (JS run in the page), scope (selector to scan), tabs (bool),
+// paper (bool: include the worksheet), scroll (selector to scroll through) }].
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { readFileSync, existsSync, statSync, createReadStream } from 'node:fs';
@@ -61,7 +64,7 @@ function serve(dir) {
 }
 
 // Runs in the page. Returns every text run and every control edge in scope.
-const scan = ({ scope, skip, allow }) => {
+const scan = ({ scope, skip, allow, paper }) => {
   const parse = (s) => {
     const m = s && s.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
@@ -102,7 +105,8 @@ const scan = ({ scope, skip, allow }) => {
     return bg;
   };
   const opacityOf = (el) => { let op = 1; for (let e = el; e; e = e.parentElement) op *= +getComputedStyle(e).opacity; return op; };
-  const skipSel = ['.page', '.sheet', 'script', 'style', 'noscript', 'template', '#loading-overlay', '.katex', ...skip].join(', ');
+  const skipSel = [...(paper ? [] : ['.page', '.sheet', '.katex']), 'script', 'style', 'noscript', 'template',
+    '#loading-overlay', '.katex-mathml', ...skip].join(', ');
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
@@ -207,13 +211,13 @@ async function setTheme(page, theme) {
 
 async function scanView(page, scenario, rows, tab) {
   let seen = 0;
-  const scroller = 'aside .scroll-area, aside .sidebar-scroll, aside [class*="scroll"]';
+  const scroller = scenario.scroll || 'aside .scroll-area, aside .sidebar-scroll, aside [class*="scroll"]';
   await page.evaluate(() => {
     document.querySelectorAll('aside details').forEach((d) => { d.open = true; });
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   });
   await page.waitForTimeout(250);
-  const steps = scenario.scope ? 1 : await page.evaluate((sel) => {
+  const steps = scenario.scope && !scenario.scroll ? 1 : await page.evaluate((sel) => {
     const s = document.querySelector(sel); return s ? Math.ceil(s.scrollHeight / s.clientHeight) : 1;
   }, scroller);
   for (let i = 0; i < steps; i++) {
@@ -221,7 +225,7 @@ async function scanView(page, scenario, rows, tab) {
       await page.evaluate(([sel, i]) => { const s = document.querySelector(sel); if (s) s.scrollTop = i * s.clientHeight; }, [scroller, i]);
       await page.waitForTimeout(80);
     }
-    for (const r of await page.evaluate(scan, { scope: scenario.scope || 'body', skip: config.skip || [], allow: config.allow || [] })) {
+    for (const r of await page.evaluate(scan, { scope: scenario.scope || 'body', skip: config.skip || [], allow: config.allow || [], paper: !!scenario.paper })) {
       seen++;
       // The same element can appear in several views: keep its worst reading.
       const prev = rows.get(r.key);

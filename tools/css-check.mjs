@@ -38,7 +38,12 @@ for (const file of files) {
   }
   let n = 0;
   for (const { css, offset } of chunks) {
-    const { warnings } = await esbuild.transform(css, { loader: 'css', logLevel: 'silent' });
+    let warnings;
+    try {
+      ({ warnings } = await esbuild.transform(css, { loader: 'css', logLevel: 'silent' }));
+    } catch (e) {
+      warnings = e.errors && e.errors.length ? e.errors : [{ text: e.message }];   // a hard parse error
+    }
     for (const w of warnings) {
       n++;
       const loc = w.location ? `${w.location.line + offset}:${w.location.column + 1}` : '?';

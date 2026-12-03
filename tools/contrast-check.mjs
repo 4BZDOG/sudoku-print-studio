@@ -27,7 +27,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { readFileSync, existsSync, statSync, createReadStream } from 'node:fs';
 import { createServer } from 'node:http';
-import { join, resolve, extname, normalize } from 'node:path';
+import { join, resolve, extname, normalize, sep } from 'node:path';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
@@ -50,9 +50,10 @@ const TYPES = {
 function serve(dir) {
   const base = resolve(dir);
   const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    let path;
+    try { path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)); } catch { res.writeHead(400); res.end(); return; }
     const file = join(base, path);
-    if (!file.startsWith(base) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
+    if (!file.startsWith(base + sep) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
     createReadStream(file).pipe(res);
   });
@@ -79,15 +80,17 @@ const scan = ({ scope, skip, allow }) => {
   const rgb = (c) => `rgb(${Math.round(c.r)},${Math.round(c.g)},${Math.round(c.b)})`;
   const round = (n) => Math.round(n * 100) / 100;
 
-  // Composite every ancestor's background, bottom-up; a gradient contributes its lightest stop.
-  const bgOf = (start) => {
+  // Composite every ancestor's background, bottom-up. A gradient contributes its
+  // lightest stop (mode 'light') or its darkest (mode 'dark'); callers judge both
+  // and keep the worse, since which extreme is worst depends on the foreground.
+  const bgOf = (start, mode = 'light') => {
     const layers = [];
     for (let e = start; e; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (cs.backgroundImage && cs.backgroundImage.includes('gradient')) {
         const stops = (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || []).map(parse);
         if (stops.length) {
-          layers.push(stops.reduce((m, c) => (lum(c) > lum(m) ? c : m)));
+          layers.push(stops.reduce((m, c) => ((mode === 'dark' ? lum(c) < lum(m) : lum(c) > lum(m)) ? c : m)));
           if (stops.every((s) => s.a === 1)) break;
         }
       }
@@ -131,12 +134,15 @@ const scan = ({ scope, skip, allow }) => {
     if (el.closest(skipSel) || !visible(el)) continue;
     const cs = getComputedStyle(el);
     const fgRaw = parse(cs.color); if (!fgRaw) continue;
-    const bg = bgOf(el);
-    const fg = blend({ ...fgRaw, a: fgRaw.a * opacityOf(el) }, bg);
+    const op = opacityOf(el);
+    const [r, fg, bg] = ['light', 'dark'].map((mode) => {
+      const b = bgOf(el, mode), f = blend({ ...fgRaw, a: fgRaw.a * op }, b);
+      return [ratio(f, b), f, b];
+    }).reduce((w, x) => (x[0] < w[0] ? x : w));
     const size = parseFloat(cs.fontSize), weight = parseInt(cs.fontWeight, 10);
     const need = size >= 24 || (size >= 18.66 && weight >= 700) ? 3 : 4.5;
     out.push({ kind: 'text', key: name(el) + '|' + text.slice(0, 40), label: `"${text.slice(0, 40)}"`, el: name(el),
-      ratio: round(ratio(fg, bg)), need, disabled: isDisabled(el), allowed: allowed(el), fg: rgb(fg), bg: rgb(bg) });
+      ratio: round(r), need, disabled: isDisabled(el), allowed: allowed(el), fg: rgb(fg), bg: rgb(bg) });
   }
 
   // 2. Text-field edges: the border against the panel outside it and the fill inside it.
@@ -195,9 +201,12 @@ async function setTheme(page, theme) {
     if (btn) btn.click(); else if (window.toggleDarkMode) window.toggleDarkMode();
   }, theme);
   await page.waitForTimeout(400);
+  const now = await page.evaluate(() => document.body.dataset.theme || document.documentElement.dataset.theme || 'light');
+  if ((now === 'dark') !== (theme === 'dark')) throw new Error(`could not switch to the ${theme} theme (no #btn-dark or toggleDarkMode?)`);
 }
 
 async function scanView(page, scenario, rows, tab) {
+  let seen = 0;
   const scroller = 'aside .scroll-area, aside .sidebar-scroll, aside [class*="scroll"]';
   await page.evaluate(() => {
     document.querySelectorAll('aside details').forEach((d) => { d.open = true; });
@@ -212,55 +221,75 @@ async function scanView(page, scenario, rows, tab) {
       await page.evaluate(([sel, i]) => { const s = document.querySelector(sel); if (s) s.scrollTop = i * s.clientHeight; }, [scroller, i]);
       await page.waitForTimeout(80);
     }
-    for (const r of await page.evaluate(scan, { scope: scenario.scope || 'body', skip: config.skip || [], allow: config.allow || [] }))
-      rows.set(r.key, { ...r, where: scenario.name + (tab ? ' / ' + tab : '') });
+    for (const r of await page.evaluate(scan, { scope: scenario.scope || 'body', skip: config.skip || [], allow: config.allow || [] })) {
+      seen++;
+      // The same element can appear in several views: keep its worst reading.
+      const prev = rows.get(r.key);
+      if (!prev || !(r.ratio >= prev.ratio)) rows.set(r.key, { ...r, where: scenario.name + (tab ? ' / ' + tab : '') });
+    }
   }
+  if (!seen) throw new Error(`nothing visible to check in "${scenario.name}"${tab ? ' / ' + tab : ''}`);
 }
 
 const browser = await loadPlaywright().chromium.launch();
 let server = null;
-let url = opt('--url');
-if (!url) {
-  server = await serve(config.root || '.');
-  url = `http://127.0.0.1:${server.address().port}/${config.page || 'index.html'}`;
-}
-const scenarios = config.scenarios && config.scenarios.length ? config.scenarios : [{ name: 'main' }];
 let failures = 0;
 const errors = [];
+const below = (r) => !(r.ratio >= r.need);   // NaN counts as a failure, never a pass
 
-for (const theme of ['light', 'dark']) {
-  const rows = new Map();
-  for (const scenario of scenarios) {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    page.on('pageerror', (e) => errors.push(`${theme} / ${scenario.name}: ${e.message}`));
-    await page.goto(url, { waitUntil: 'load' });
-    await page.waitForTimeout(config.settle ?? 1500);
-    await setTheme(page, theme);
-    if (scenario.setup) { await page.evaluate(scenario.setup); await page.waitForTimeout(600); }
-    const tabs = scenario.tabs === false || scenario.scope ? []
-      : await page.$$eval('.nav-tab', (els) => els.map((e) => e.dataset.tab).filter(Boolean));
-    for (const tab of tabs.length ? tabs : [null]) {
-      if (tab) { await page.evaluate((t) => window.switchTab && window.switchTab(t), tab); await page.waitForTimeout(300); }
-      await scanView(page, scenario, rows, tab);
-    }
-    await page.close();
+try {
+  let url = opt('--url');
+  if (!url) {
+    server = await serve(config.root || '.');
+    url = `http://127.0.0.1:${server.address().port}/${config.page || 'index.html'}`;
   }
-  const list = [...rows.values()];
-  const bad = list.filter((r) => r.ratio < r.need && !r.disabled && !r.allowed);
-  const exempt = list.filter((r) => r.ratio < r.need && r.disabled);
-  const allowedRows = list.filter((r) => r.ratio < r.need && !r.disabled && r.allowed);
-  const count = (k) => list.filter((r) => r.kind === k).length;
-  failures += bad.length;
-  console.log(`\n=== ${theme}: ${count('text')} text runs, ${count('edge')} field edges, ${count('track')} switch tracks; `
-    + `${bad.length} below the minimum` + (exempt.length ? ` (+${exempt.length} on disabled controls, exempt)` : ''));
-  for (const r of (showAll ? list : bad).sort((a, b) => a.ratio - b.ratio))
-    console.log(`  ${String(r.ratio).padEnd(5)} need ${r.need}  [${r.where}] ${r.el} ${r.label}  ${r.fg} on ${r.bg}`);
-  for (const reason of new Set(allowedRows.map((r) => r.allowed)))
-    console.log(`  allowed (${allowedRows.filter((r) => r.allowed === reason).length}): ${reason}`);
+  const scenarios = config.scenarios && config.scenarios.length ? config.scenarios : [{ name: 'main' }];
+
+  for (const theme of ['light', 'dark']) {
+    const rows = new Map();
+    for (const scenario of scenarios) {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      page.on('pageerror', (e) => errors.push(`${theme} / ${scenario.name}: ${e.message}`));
+      const res = await page.goto(url, { waitUntil: 'load' });
+      if (res && !res.ok()) throw new Error(`${url} answered HTTP ${res.status()}`);
+      // Measure settled colours, not a frame halfway through a theme transition.
+      await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+      await page.waitForTimeout(config.settle ?? 1500);
+      await setTheme(page, theme);
+      if (scenario.setup) { await page.evaluate(scenario.setup); await page.waitForTimeout(600); }
+      const tabs = scenario.tabs === false || scenario.scope ? []
+        : await page.$$eval('.nav-tab', (els) => els.map((e) => e.dataset.tab).filter(Boolean));
+      for (const tab of tabs.length ? tabs : [null]) {
+        if (tab) {
+          const ok = await page.evaluate((t) => { if (!window.switchTab) return false; window.switchTab(t); return true; }, tab);
+          if (!ok) throw new Error('the page has .nav-tab buttons but no window.switchTab()');
+          await page.waitForTimeout(300);
+        }
+        await scanView(page, scenario, rows, tab);
+      }
+      await page.close();
+    }
+    const list = [...rows.values()];
+    const bad = list.filter((r) => below(r) && !r.disabled && !r.allowed);
+    const exempt = list.filter((r) => below(r) && r.disabled);
+    const allowedRows = list.filter((r) => below(r) && !r.disabled && r.allowed);
+    const count = (k) => list.filter((r) => r.kind === k).length;
+    failures += bad.length;
+    console.log(`\n=== ${theme}: ${count('text')} text runs, ${count('edge')} field edges, ${count('track')} switch tracks; `
+      + `${bad.length} below the minimum` + (exempt.length ? ` (+${exempt.length} on disabled controls, exempt)` : ''));
+    for (const r of (showAll ? list : bad).sort((a, b) => a.ratio - b.ratio))
+      console.log(`  ${String(r.ratio).padEnd(5)} need ${r.need}  [${r.where}] ${r.el} ${r.label}  ${r.fg} on ${r.bg}`);
+    for (const reason of new Set(allowedRows.map((r) => r.allowed)))
+      console.log(`  allowed (${allowedRows.filter((r) => r.allowed === reason).length}): ${reason}`);
+  }
+} catch (e) {
+  console.error(`\nERROR: ${e.message}`);
+  failures = failures || 1;
+} finally {
+  await browser.close();
+  if (server) await new Promise((ok) => server.close(ok));
 }
 
-await browser.close();
-if (server) server.close();
 if (errors.length) console.log('\nPage errors (not failures):\n  ' + [...new Set(errors)].join('\n  '));
 console.log(failures ? `\nFAIL: ${failures} contrast problem(s).` : '\nPASS: all chrome text and controls meet the minimum.');
 process.exit(failures ? 1 : 0);

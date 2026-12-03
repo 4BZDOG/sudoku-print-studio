@@ -16,7 +16,7 @@
     }
   </style>
   <style>
-    /* === SHARED SHELL TOKENS v2 — identical in maths-suite, puzzle-suite,
+    /* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
            sudoku-print-studio. See DESIGN.md before changing. === */
     :root {
       --primary: #4f46e5;
@@ -30,7 +30,8 @@
       --danger: #ef4444;
       --success: #10b981;
       --input-bg: #f8fafc;
-      --track-bg: #cbd5e1;
+      --track-bg: #7c8aa0;          /* switch/slider tracks: 3:1 on panel */
+      --border-control: #7c8aa0;     /* input/select/textarea edges: 3:1 */
       --hover-bg: rgba(15, 23, 42, .05);
       --primary-fill: #4f46e5;        /* fills under white text/icons */
       --primary-fill-hover: #4338ca;
@@ -54,13 +55,14 @@
       --text-main: #f8fafc;
       --text-muted: #cbd5e1;
       --input-bg: #0f172a;
-      --track-bg: #475569;
+      --track-bg: #6b7a90;
+      --border-control: #6b7a90;
       --hover-bg: rgba(255, 255, 255, .06);
       --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
       --primary-fill-hover: #4338ca;
       --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
     }
-    /* === END SHARED SHELL TOKENS v2 === */
+    /* === END SHARED SHELL TOKENS v3 === */
 
     /* Product-specific UI typeface (screen chrome only; the sheet keeps its print stack). */
     :root {
@@ -372,7 +374,7 @@
       font-size: 0.85rem;
       color: var(--text-main);
       background: var(--input-bg);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-control);
       border-radius: var(--radius-control);
       outline: none;
       transition: border-color 0.15s, box-shadow 0.15s;
@@ -808,7 +810,7 @@
       max-width: 100%;
       height: 8px;
       margin: 12px auto 0;
-      background: var(--track-bg);
+      background: var(--border);   /* a light rail, so the indigo fill reads against it (4.2:1 / 3.5:1) */
       border-radius: 999px;
       overflow: hidden;
     }

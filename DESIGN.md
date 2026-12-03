@@ -20,7 +20,7 @@ shared; a repo may add product-specific tokens beside them but must not
 redefine these to different values.
 
 ```css
-/* === SHARED SHELL TOKENS v1 — identical in maths-suite, puzzle-suite,
+/* === SHARED SHELL TOKENS v2 — identical in maths-suite, puzzle-suite,
        sudoku-print-studio. See DESIGN.md before changing. === */
 :root {
     --primary: #4f46e5;
@@ -36,6 +36,8 @@ redefine these to different values.
     --input-bg: #f8fafc;
     --track-bg: #cbd5e1;
     --hover-bg: rgba(15, 23, 42, .05);
+    --primary-fill: #4f46e5;        /* fills under white text/icons */
+    --primary-fill-hover: #4338ca;
 
     --sidebar-width: 420px;
     --radius: 12px;          /* cards, panels */
@@ -44,7 +46,7 @@ redefine these to different values.
     --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
 
-    --brand-gradient: linear-gradient(150deg, #4338ca 0%, #5b5cf6 55%, #7c7ef7 100%);
+    --brand-gradient: linear-gradient(150deg, #4338ca 0%, #4f46e5 55%, #5b5cf6 100%);
 }
 [data-theme="dark"] {
     --primary: #818cf8;
@@ -58,11 +60,21 @@ redefine these to different values.
     --input-bg: #0f172a;
     --track-bg: #475569;
     --hover-bg: rgba(255, 255, 255, .06);
+    --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
+    --primary-fill-hover: #4338ca;
     --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
 }
-/* === END SHARED SHELL TOKENS v1 === */
+/* === END SHARED SHELL TOKENS v2 === */
 ```
 
+* **Contrast (WCAG AA)**: white text and icons always sit on
+  `var(--primary-fill)`, never on `var(--primary)`. In dark mode `--primary` is
+  the light indigo `#818cf8`, which is right for text, borders and switches on
+  a dark panel (4.9:1) but gives white text only 2.98:1. `--primary-fill` is
+  `#4f46e5` in both themes (white 6.3:1). The light brand gradient ends at
+  `#5b5cf6` so the white product name keeps 4.9:1 across the whole band.
+  Chrome text must reach 4.5:1 (3:1 at ≥ 24 px, or ≥ 18.66 px bold) in both
+  themes; disabled controls are exempt.
 * **Theme switch**: `data-theme="dark"` on `<body>`, toggled by a moon / sun
   button in the brand band, persisted with the app's other settings. The
   printed sheet / preview paper stays white in dark mode.
@@ -93,7 +105,7 @@ redefine these to different values.
 * **Sidebar** width `var(--sidebar-width)` (default 420 px; resizable 300–650 px
   where the app supports a resize handle). Background `var(--bg-panel)`,
   `border-right: 1px solid var(--border)`.
-* **Sidebar toggle** (`.toggle-sidebar`): 40 × 40 round button, `var(--primary)`
+* **Sidebar toggle** (`.toggle-sidebar`): 40 × 40 round button, `var(--primary-fill)`
   background, white `fa-bars`, `position: fixed; top: 12px;
   left: calc(var(--sidebar-width) + 12px)`; with `body.sidebar-closed` it moves
   to `left: 12px`. It sits in the left end of the preview toolbar, so the
@@ -155,7 +167,7 @@ Dark strip background `#080d18`. A product with only one panel omits the tabs.
 `padding: 12px 16px; gap: 8px; border-top: 1px solid var(--border);
 box-shadow: 0 -2px 12px rgba(0,0,0,.07)`. A secondary button
 (`.btn-sec`: `var(--bg-panel)`, border, `var(--text-main)`) sized to content,
-then the primary call to action (`.btn-main`: `var(--primary)` fill, white,
+then the primary call to action (`.btn-main`: `var(--primary-fill)` fill (hover `var(--primary-fill-hover)`), white,
 weight 700, `flex: 1`, 44 px tall, `border-radius: var(--radius-control)`) with
 an icon. The primary action is the one that produces paper: *Export Vector PDF*
 or *Print PDF*.
@@ -176,7 +188,12 @@ the screen; `.page-btn` is `white-space: nowrap`.
 * `.zoom-controls` (where the app has zoom): separated by a left border;
   `.zoom-btn` 36 × 36 with Font Awesome `fa-minus` / `fa-plus`;
   `.zoom-display` button with a small `fa-magnifying-glass` and the `%`
-  readout in `#zoom-level`; clicking it resets.
+  readout in `#zoom-level`. Clicking it switches between **100 %** (actual
+  size) and **whole page** (the largest zoom at which the entire sheet is in
+  view, not capped at 100 %; on screens ≤ 900 px wide it fits the width only).
+  The switch is decided by a mode flag, not by the current number, so a click
+  always changes something, and whole-page mode re-fits when the window or
+  sidebar changes size.
 * All toolbar buttons show a `2px solid var(--primary)` focus-visible outline.
 
 ### Viewport and paper

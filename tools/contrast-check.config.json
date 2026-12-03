@@ -1,0 +1,10 @@
+{
+  "root": ".",
+  "page": "index.html",
+  "settle": 1500,
+  "skip": [],
+  "allow": [],
+  "scenarios": [
+    { "name": "main" }
+  ]
+}

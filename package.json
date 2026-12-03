@@ -1,0 +1,15 @@
+{
+  "name": "sudoku-print-studio",
+  "version": "1.0.0",
+  "description": "Printable A4 sudoku worksheet studio (single-file app)",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run-tests.js index.html",
+    "check:css": "node tools/css-check.mjs index.html",
+    "check:contrast": "node tools/contrast-check.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "playwright": "1.63.0"
+  }
+}

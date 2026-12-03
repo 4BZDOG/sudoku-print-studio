@@ -37,5 +37,16 @@ Free for classroom and personal use.
 `tests/run-tests.js` is a Playwright suite. It checks that every puzzle has exactly one valid solution and that class sets contain no duplicates. It also checks that the PDF page count matches the on-screen sheets for every paper, layout and answer-key combination (so nothing overflows), and covers keyboard and mobile input. It needs Node and Playwright with Chromium:
 
 ```bash
-node tests/run-tests.js index.html
+npm install
+npx playwright install chromium
+npm test
 ```
+
+Two more checks share their code with Maths Suite and Puzzle Suite (see `DESIGN.md`):
+
+```bash
+npm run check:css        # esbuild parses the <style> blocks; fails on any syntax problem
+npm run check:contrast   # light and dark: chrome text >= WCAG AA, field edges and switch tracks >= 3:1
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs all three on every pull request and every push to `main`.

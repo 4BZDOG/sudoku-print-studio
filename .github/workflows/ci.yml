@@ -1,0 +1,52 @@
+# Checks for Sudoku Print Studio. GitHub Pages publishes main directly, so this
+# workflow only checks: it runs on every pull request to main and every push.
+#   - CSS syntax (esbuild parses both <style> blocks of index.html)
+#   - the Playwright QA harness (tests/run-tests.js: puzzle validity,
+#     uniqueness, print page counts, interaction, console errors)
+#   - screen-chrome contrast, shared with maths-suite and puzzle-suite
+#     (tools/contrast-check.mjs, DESIGN.md)
+
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: CSS, tests & contrast
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: CSS syntax check
+        run: npm run check:css
+
+      - name: QA harness
+        run: npm test
+
+      - name: Contrast check
+        run: npm run check:contrast

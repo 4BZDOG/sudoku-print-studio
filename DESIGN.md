@@ -20,7 +20,7 @@ shared; a repo may add product-specific tokens beside them but must not
 redefine these to different values.
 
 ```css
-/* === SHARED SHELL TOKENS v2 — identical in maths-suite, puzzle-suite,
+/* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
        sudoku-print-studio. See DESIGN.md before changing. === */
 :root {
     --primary: #4f46e5;
@@ -34,7 +34,8 @@ redefine these to different values.
     --danger: #ef4444;
     --success: #10b981;
     --input-bg: #f8fafc;
-    --track-bg: #cbd5e1;
+    --track-bg: #7c8aa0;          /* switch/slider tracks: 3:1 on panel */
+    --border-control: #7c8aa0;     /* input/select/textarea edges: 3:1 */
     --hover-bg: rgba(15, 23, 42, .05);
     --primary-fill: #4f46e5;        /* fills under white text/icons */
     --primary-fill-hover: #4338ca;
@@ -58,13 +59,14 @@ redefine these to different values.
     --text-main: #f8fafc;
     --text-muted: #cbd5e1;
     --input-bg: #0f172a;
-    --track-bg: #475569;
+    --track-bg: #6b7a90;
+    --border-control: #6b7a90;
     --hover-bg: rgba(255, 255, 255, .06);
     --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
     --primary-fill-hover: #4338ca;
     --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
 }
-/* === END SHARED SHELL TOKENS v2 === */
+/* === END SHARED SHELL TOKENS v3 === */
 ```
 
 * **Contrast (WCAG AA)**: white text and icons always sit on
@@ -75,6 +77,18 @@ redefine these to different values.
   `#5b5cf6` so the white product name keeps 4.9:1 across the whole band.
   Chrome text must reach 4.5:1 (3:1 at ≥ 24 px, or ≥ 18.66 px bold) in both
   themes; disabled controls are exempt.
+* **Non-text contrast (WCAG 1.4.11)**: the edge of a text field and the track
+  of an "off" switch are the only thing that shows the control is there, so
+  they need 3:1 against the panel. `--border` (`#cbd5e1` / `#334155`, about
+  1.5:1) is for decorative rules and card outlines only. Inputs, selects and
+  textareas use `--border-control`; switch and slider tracks use `--track-bg`
+  (`#7c8aa0` light: 3.5:1 on white, 3.35:1 on `--input-bg`; `#6b7a90` dark:
+  3.35:1 on `#1e293b`, 4.1:1 on `#0f172a`).
+* **Automated check**: `tools/contrast-check.mjs` (identical in all three
+  repos) loads the app in Chromium in both themes, walks every sidebar tab and
+  fails on chrome text below AA or a control edge / switch track below 3:1. CI
+  runs it on every pull request together with a CSS syntax check
+  (`tools/css-check.mjs`).
 * **Theme switch**: `data-theme="dark"` on `<body>`, toggled by a moon / sun
   button in the brand band, persisted with the app's other settings. The
   printed sheet / preview paper stays white in dark mode.
@@ -157,7 +171,7 @@ Dark strip background `#080d18`. A product with only one panel omits the tabs.
   `.card-header-inner` `0.83rem` weight 700 with an icon; open cards get a
   3 px `var(--primary)` left border.
 * Form controls inside cards: label above or beside, `0.8rem` weight 600;
-  inputs / selects `var(--input-bg)` fill, `1px solid var(--border)`,
+  inputs / selects `var(--input-bg)` fill, `1px solid var(--border-control)`,
   `border-radius: var(--radius-control)`, `padding: 7px 10px`, focus ring
   `0 0 0 3px var(--primary-light)` with `border-color: var(--primary)`.
 * Switches use the `.switch` + `.slider-switch` pattern (track

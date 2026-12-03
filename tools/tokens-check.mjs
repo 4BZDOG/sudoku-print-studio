@@ -18,7 +18,11 @@ const endOf = (s, from) => {
   return m ? from + m.index + m[0].length : -1;
 };
 
-const design = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'DESIGN.md'), 'utf8');
+// Line endings are normalised, so a CRLF checkout is judged on its content.
+const read = (f) => readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+const designPath = join(dirname(fileURLToPath(import.meta.url)), '..', 'DESIGN.md');
+let design;
+try { design = read(designPath); } catch { console.error(`tokens-check: cannot read ${designPath}`); process.exit(2); }
 const a = design.search(START), b = a < 0 ? -1 : endOf(design, a);
 if (a < 0 || b < 0) { console.error('tokens-check: no SHARED SHELL TOKENS block in DESIGN.md'); process.exit(2); }
 const canon = design.slice(a, b);
@@ -28,15 +32,18 @@ if (!files.length) { console.error('usage: node tools/tokens-check.mjs <file> ..
 
 let bad = 0;
 for (const file of files) {
-  const src = readFileSync(file, 'utf8');
+  let src;
+  try { src = read(file); } catch { console.log(`FAIL ${file}: cannot read it`); bad++; continue; }
   const copies = src.split(canon).length - 1;
   const starts = (src.match(new RegExp(START.source, 'g')) || []).length;
   if (copies === 1 && starts === 1) { console.log(`ok   ${file} (shared shell tokens match DESIGN.md)`); continue; }
   bad++;
   if (copies === 0 && starts > 0) {
     // Point at the first line that differs from DESIGN.md.
-    const i = src.search(START), got = src.slice(i, Math.max(endOf(src, i), i)).split('\n'), want = canon.split('\n');
-    const n = want.findIndex((l, k) => l !== got[k]);
+    const i = src.search(START), e = endOf(src, i);
+    const got = src.slice(i, e < 0 ? undefined : e).split('\n'), want = canon.split('\n');
+    let n = want.findIndex((l, k) => l !== got[k]);
+    if (n < 0) n = want.length - 1;   // the block runs on: its END marker is missing or late
     const line = src.slice(0, i).split('\n').length + n;
     console.log(`FAIL ${file}:${line} differs from DESIGN.md\n    DESIGN.md: ${JSON.stringify(want[n])}\n    ${file}: ${JSON.stringify(got[n])}`);
   } else {

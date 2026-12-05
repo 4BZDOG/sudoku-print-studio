@@ -902,11 +902,16 @@
       padding-bottom: 3mm;
     }
 
+    /* Sheet titles use the display voice shared with maths-suite and
+       puzzle-suite: bold capitals, slanted, lightly tracked, pure ink. */
     .header-1up h1 {
       margin: 0;
       font-size: 24pt;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--ink-black);
       line-height: 1.05;
     }
 
@@ -943,7 +948,7 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 8mm;
-      border-top: 0.75pt solid #cccccc;
+      border-top: 0.75pt solid #999999;
       padding-top: 4mm;
     }
 
@@ -1022,7 +1027,7 @@
     }
 
     .card-2up-header {
-      border-bottom: 1.4pt solid var(--ink-black);
+      border-bottom: 1.5pt solid var(--ink-black);
       padding-bottom: 2.5mm;
       margin-bottom: 3.5mm;
     }
@@ -1031,7 +1036,10 @@
       margin: 0 0 2mm;
       font-size: 18pt;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--ink-black);
       line-height: 1.05;
     }
 
@@ -1059,7 +1067,7 @@
     }
 
     .card-2up-rules {
-      border-left: 1.5pt solid #d1d5db;
+      border-left: 1.5pt solid #999999;
       padding-left: 3mm;
     }
 
@@ -1076,11 +1084,11 @@
       margin: 0;
       font-size: 8.5pt;
       line-height: 1.45;
-      color: #374151;
+      color: #333333;
     }
 
     .sidebar-notes {
-      border-top: 0.6pt solid #d1d5db;
+      border-top: 0.6pt solid #999999;
       padding-top: 3mm;
       display: flex;
       flex-direction: column;
@@ -1099,7 +1107,7 @@
     .cut-divider {
       width: 100%;
       height: 0;
-      border-top: 0.75pt dashed #b0b7c3;
+      border-top: 0.75pt dashed #767676;
       position: relative;
       margin: 0;
     }
@@ -1110,7 +1118,7 @@
       left: 0;
       top: -6.5pt;
       font-size: 9pt;
-      color: #9ca3af;
+      color: #555555;
       background: #ffffff;
       padding-right: 5px;
       -webkit-print-color-adjust: exact;
@@ -1129,7 +1137,8 @@
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      border-bottom: 1.4pt solid var(--ink-black);
+      gap: 6mm;
+      border-bottom: 1.5pt solid var(--ink-black);
       padding-bottom: 2.5mm;
       margin-bottom: 5mm;
     }
@@ -1138,10 +1147,16 @@
       margin: 0;
       font-size: 15pt;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--ink-black);
+      line-height: 1.15;
+      min-width: 0;
     }
 
     .key-sheet-header span {
+      flex-shrink: 0;
       font-size: 8.8pt;
       color: var(--ink-muted);
       font-weight: 600;
@@ -1207,7 +1222,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #b0b7c3;
+      color: #555555;
       font-size: 9pt;
       font-style: italic;
     }

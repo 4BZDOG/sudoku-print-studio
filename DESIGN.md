@@ -14,6 +14,32 @@ screens must keep working, but are not designed for first.
 
 ---
 
+## 0. Direction: the proof table
+
+These tools make paper. A teacher checks a sheet on screen, then prints it for
+a class. The chrome is the proofing table the sheet lies on: a cool grey-green
+surface, ink-black type, one ink-teal accent, and flat surfaces. Five decisions
+carry the identity.
+
+1. **One accent, used for state.** Ink teal (`--primary`) marks the active tab,
+   the focused control, an on switch and the primary action. It is never
+   decoration.
+2. **Flat, not glossy.** No gradients and no tinted washes. Separation comes
+   from a 1 px rule. Only the paper lifts off the table (`--shadow-paper`).
+3. **The print rule carries over.** The brand band ends in a 2 px ink rule,
+   the same rule a printed title sits on.
+4. **The title is set like the print titles.** The wordmark uses the display
+   voice from the sheet (bold capitals sheared 12°), so the app and its paper
+   read as one product.
+5. **A legible face for a school audience.** The UI is set in Atkinson
+   Hyperlegible Next, whose letterforms separate 1, l and I, and 0 and O.
+   Worksheets are full of those characters. The paper keeps whatever typeface
+   the teacher chooses for it.
+
+The shape language has two radii only: 8 px for panels and cards, 6 px for
+controls. Pills are fully rounded and outlined or solid, never tinted. Labels
+are sentence case; uppercase is kept for the wordmark and pills.
+
 ## 1. Tokens
 
 Every repo declares these on `:root` with exactly these values. Names are
@@ -21,70 +47,66 @@ shared; a repo may add product-specific tokens beside them but must not
 redefine these to different values.
 
 ```css
-/* === SHARED SHELL TOKENS v3 — identical in maths-suite, puzzle-suite,
+/* === SHARED SHELL TOKENS v4 — identical in maths-suite, puzzle-suite,
        sudoku-print-studio. See DESIGN.md before changing. === */
 :root {
-    --primary: #4f46e5;
-    --primary-hover: #4338ca;
-    --primary-light: #e0e7ff;
-    --bg-app: #f1f5f9;
+    --font-ui: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+    --primary: #0d6e6e;
+    --primary-hover: #095757;
+    --primary-light: #d3ebe8;
+    --bg-app: #e6ebe9;
     --bg-panel: #ffffff;
-    --border: #cbd5e1;
-    --text-main: #0f172a;
-    --text-muted: #475569;
-    --danger: #ef4444;
-    --success: #10b981;
-    --input-bg: #f8fafc;
-    --track-bg: #7c8aa0;          /* switch/slider tracks: 3:1 on panel */
-    --border-control: #7c8aa0;     /* input/select/textarea edges: 3:1 */
-    --hover-bg: rgba(15, 23, 42, .05);
-    --primary-fill: #4f46e5;        /* fills under white text/icons */
-    --primary-fill-hover: #4338ca;
+    --border: #c9d3d0;
+    --text-main: #14201e;
+    --text-muted: #46544f;
+    --danger: #b42318;
+    --success: #15724a;
+    --input-bg: #f5f8f7;
+    --track-bg: #6f7d79;          /* switch/slider tracks: 3:1 on panel */
+    --border-control: #6f7d79;    /* input/select/textarea edges: 3:1 */
+    --hover-bg: rgba(20, 32, 30, .05);
+    --primary-fill: #0d6e6e;      /* fills under white text/icons */
+    --primary-fill-hover: #095757;
+    --brand-rule: #14201e;        /* the print rule under the brand band */
 
     --sidebar-width: 420px;
-    --radius: 12px;          /* cards, panels */
-    --radius-control: 8px;   /* buttons, inputs, selects */
-    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.08);
-    --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    --shadow-paper: 0 10px 25px -5px rgba(0, 0, 0, 0.15);
-
-    --brand-gradient: linear-gradient(150deg, #4338ca 0%, #4f46e5 55%, #5b5cf6 100%);
+    --radius: 8px;           /* cards, panels */
+    --radius-control: 6px;   /* buttons, inputs, selects */
+    --shadow-sm: 0 1px 2px rgba(20, 32, 30, .08);
+    --shadow-card: 0 1px 2px rgba(20, 32, 30, .08), 0 4px 12px -6px rgba(20, 32, 30, .16);
+    --shadow-paper: 0 1px 2px rgba(20, 32, 30, .10), 0 14px 32px -14px rgba(20, 32, 30, .35);
 }
 [data-theme="dark"] {
-    --primary: #818cf8;
-    --primary-hover: #a5b4fc;
-    --primary-light: #3730a3;
-    --bg-app: #0f172a;
-    --bg-panel: #1e293b;
-    --border: #334155;
-    --text-main: #f8fafc;
-    --text-muted: #cbd5e1;
-    --input-bg: #0f172a;
-    --track-bg: #6b7a90;
-    --border-control: #6b7a90;
-    --hover-bg: rgba(255, 255, 255, .06);
-    --primary-fill: #4f46e5;        /* NOT --primary: white on #818cf8 is 2.98:1 */
-    --primary-fill-hover: #4338ca;
-    --brand-gradient: linear-gradient(150deg, #312e81 0%, #3730a3 55%, #4338ca 100%);
+    --primary: #5fc4bb;
+    --primary-hover: #8ad8d0;
+    --primary-light: #144a48;
+    --bg-app: #0d1412;
+    --bg-panel: #17201e;
+    --border: #2c3b37;
+    --text-main: #eef4f2;
+    --text-muted: #b5c4c0;
+    --input-bg: #0d1412;
+    --track-bg: #6a7c77;
+    --border-control: #6a7c77;
+    --hover-bg: rgba(238, 244, 242, .06);
+    --primary-fill: #0d6e6e;      /* NOT --primary: white on #5fc4bb is 2.1:1 */
+    --primary-fill-hover: #095757;
+    --brand-rule: #5d6f6a;
 }
-/* === END SHARED SHELL TOKENS v3 === */
+/* === END SHARED SHELL TOKENS v4 === */
 ```
 
 * **Contrast (WCAG AA)**: white text and icons always sit on
   `var(--primary-fill)`, never on `var(--primary)`. In dark mode `--primary` is
-  the light indigo `#818cf8`, which is right for text, borders and switches on
-  a dark panel (4.9:1) but gives white text only 2.98:1. `--primary-fill` is
-  `#4f46e5` in both themes (white 6.3:1). The light brand gradient ends at
-  `#5b5cf6` so the white product name keeps 4.9:1 across the whole band.
-  Chrome text must reach 4.5:1 (3:1 at ≥ 24 px, or ≥ 18.66 px bold) in both
-  themes; disabled controls are exempt.
+  the light teal `#5fc4bb`, which is right for text, borders and switches on a
+  dark panel (8.0:1) but gives white text only 2.1:1. `--primary-fill` is
+  `#0d6e6e` in both themes (white 6.1:1). Chrome text must reach 4.5:1 (3:1 at
+  ≥ 24 px, or ≥ 18.66 px bold) in both themes; disabled controls are exempt.
 * **Non-text contrast (WCAG 1.4.11)**: the edge of a text field and the track
   of an "off" switch are the only thing that shows the control is there, so
-  they need 3:1 against the panel. `--border` (`#cbd5e1` / `#334155`, about
-  1.5:1) is for decorative rules and card outlines only. Inputs, selects and
-  textareas use `--border-control`; switch and slider tracks use `--track-bg`
-  (`#7c8aa0` light: 3.5:1 on white, 3.35:1 on `--input-bg`; `#6b7a90` dark:
-  3.35:1 on `#1e293b`, 4.1:1 on `#0f172a`).
+  they need 3:1 against the panel. `--border` (about 1.5:1) is for decorative
+  rules and card outlines only. Inputs, selects and textareas use
+  `--border-control`; switch and slider tracks use `--track-bg`.
 * **Automated checks** (scripts identical in all three repos, run by CI on
   every pull request):
   * `tools/contrast-check.mjs` loads the app in Chromium in both themes, walks
@@ -100,11 +122,12 @@ redefine these to different values.
 * **Theme switch**: `data-theme="dark"` on `<body>`, toggled by a moon / sun
   button in the brand band, persisted with the app's other settings. The
   printed sheet / preview paper stays white in dark mode.
-* **UI typeface**: Inter (Google Fonts, weights 400–800), fallback
-  `system-ui, sans-serif`. Icons: Font Awesome 6.4.0 from cdnjs.
-* **Favicon + `theme-color`**: inline SVG data-URI favicon — a `#4f46e5`
+* **UI typeface**: Atkinson Hyperlegible Next (Google Fonts, weights 400–800),
+  fallback `system-ui, sans-serif`. The paper keeps the typeface the teacher
+  picks, and its own print fonts. Icons: Font Awesome 6.4.0 from cdnjs.
+* **Favicon + `theme-color`**: inline SVG data-URI favicon, a `#0d6e6e`
   rounded square (`rx="7"` on a 32 × 32 viewBox) with a white glyph for the
-  product; `<meta name="theme-color" content="#4f46e5">`.
+  product; `<meta name="theme-color" content="#0d6e6e">`.
 * **Document title**: the product name, plainly — `Maths Suite`,
   `Puzzle Suite`, `Sudoku Print Studio` (an SEO suffix after an en dash is
   fine, a version number is not).
@@ -113,8 +136,9 @@ redefine these to different values.
 
 ```
 ┌──────────── aside (var(--sidebar-width)) ───┬──────────── main ───────────────────────┐
-│ BRAND BAND  [icon] Name        [actions…]   │ (☰)   [ page tabs ]     [tools] | [zoom] │ ← preview toolbar
-│ NAV TABS    ( Editor | Settings | Export )  ├─────────────────────────────────────────┤
+│ BRAND BAND  [icon] NAME        [actions…]   │ (☰)   [ page tabs ]     [tools] | [zoom] │ ← preview toolbar
+│ ═══════════════════════════════════════════ │                                         │ ← 2 px print rule
+│ NAV TABS    Editor   Settings   Export      ├─────────────────────────────────────────┤
 │ SCROLL AREA                                 │                                         │
 │   section labels, setting cards …           │          viewport (var(--bg-app))       │
 │                                             │            ┌───────────┐                │
@@ -126,9 +150,9 @@ redefine these to different values.
   scroll area and the viewport scroll; the page itself never scrolls.
 * **Sidebar** width `var(--sidebar-width)` (default 420 px; resizable 300–650 px
   where the app supports a resize handle). Background `var(--bg-panel)`,
-  `border-right: 1px solid var(--border)`.
-* **Sidebar toggle** (`.toggle-sidebar`): 40 × 40 round button, `var(--primary-fill)`
-  background, white `fa-bars`, `position: fixed; top: 12px;
+  `border-right: 1px solid var(--border)`. No drop shadow.
+* **Sidebar toggle** (`.toggle-sidebar`): 40 × 40, `var(--radius-control)`,
+  `var(--primary-fill)` background, white `fa-bars`, `position: fixed; top: 12px;
   left: calc(var(--sidebar-width) + 12px)`; with `body.sidebar-closed` it moves
   to `left: 12px`. It sits in the left end of the preview toolbar, so the
   toolbar reserves `padding-left: 68px`. It must never float over the preview
@@ -139,72 +163,81 @@ redefine these to different values.
 ## 3. Components
 
 ### Brand band (`.brand`)
-* Background `var(--brand-gradient)`, no bottom border,
-  `padding: 14px 16px 14px 20px`, **one row** at the default sidebar width:
-  brand on the left, actions on the right (`flex-wrap: wrap` only as a fallback
-  for a narrowed sidebar).
-* `h1`: white, `1.1rem`, weight 800, gap 12 px; `.brand-icon` 36 × 36,
-  `rgba(255,255,255,.2)` fill, `border-radius: 9px`, white glyph.
-* `.brand-actions button`: **32 × 32**, `border-radius: 8px`, transparent,
-  `rgba(255,255,255,.7)` icon; hover → white icon, `rgba(255,255,255,.15)` fill,
-  `rgba(255,255,255,.2)` border. Order: *product pill (optional)*, dark mode,
-  save, load, `.brand-actions-sep` (`rgba(255,255,255,.18)`), reset
-  (`.brand-action--danger`). A product without save/load omits them; reset is
-  always last.
-* Interaction states must read on the gradient: focus-visible is a **white**
-  2 px outline (offset 2 px), never `var(--primary)`; the reset button's
-  hover / focus is `#fecaca` text on `rgba(239,68,68,.25)` with a
-  `rgba(254,202,202,.35)` border, never a dark red.
-* An optional status/upgrade pill sits first in the actions: 26 px tall,
-  `border-radius: 13px`, white background, `#4338ca` text, weight 700,
-  `0.7rem` uppercase, `padding: 0 10px`. At the default sidebar width it has
-  about **70 px**, so its text is one short word or two (*Go Pro*, *Pro*,
+* Background `var(--bg-panel)`, `border-bottom: 2px solid var(--brand-rule)`
+  (the print rule), `padding: 14px 16px 14px 20px`, **one row** at the default
+  sidebar width: brand on the left, actions on the right (`flex-wrap: wrap`
+  only as a fallback for a narrowed sidebar).
+* `h1`: `var(--text-main)`, `1rem`, gap 8 px. The name sits in
+  `.brand-name`: weight 800, uppercase, `letter-spacing: .02em`,
+  `display: inline-block; transform: skewX(-12deg)`. The skew applies to the
+  name only, never to the icon. The shear is the print display voice.
+* `.brand-icon` 32 × 32, `var(--text-main)` fill, `var(--radius-control)`,
+  glyph in `var(--bg-panel)`.
+* `.brand-actions button`: **32 × 32**, `var(--radius-control)`, transparent,
+  `var(--text-muted)` icon; hover → `var(--text-main)` icon, `var(--hover-bg)`
+  fill. Order: *product pill (optional)*, dark mode, save, load,
+  `.brand-actions-sep` (`var(--border)`), reset (`.brand-action--danger`). A
+  product without save/load omits them; reset is always last.
+* Focus-visible is a 2 px `var(--primary)` outline, offset 2 px. The reset
+  button's hover / focus is `var(--danger)` icon on `rgba(180, 35, 24, .08)`.
+* An optional status / upgrade pill sits first in the actions: 24 px tall,
+  pill radius, `var(--primary-fill)` fill, white text, weight 700, `0.7rem`
+  uppercase, `padding: 0 10px`. At the default sidebar width it has about
+  **70 px**, so its text is one short word or two (*Go Pro*, *Pro*,
   *School*); put the full wording in its `title`. No version numbers in the
   band.
 
 ### Nav tabs (`.nav-tabs` / `.nav-tab`)
-Capsule segmented control: strip `padding: 7px 10px`, `background: var(--bg-app)`,
-bottom border; tab `padding: 7px 10px`, `border-radius: 7px`, `0.79rem`, weight
-600, icon + label; active = `var(--bg-panel)` fill, `var(--primary)` text,
-`box-shadow: 0 1px 3px rgba(0,0,0,.1), 0 0 0 1px var(--border)`.
-Dark strip background `#080d18`. A product with only one panel omits the tabs.
+An underline tab row, not a segmented control. Strip `padding: 0 10px`,
+`var(--bg-panel)` background, `border-bottom: 1px solid var(--border)`, gap 4 px.
+Tab `padding: 10px 8px 9px`, `0.82rem`, weight 600, `var(--text-muted)`,
+icon + label, `border-bottom: 2px solid transparent` (margin-bottom −1 px so
+the indicator sits on the strip rule). Hover → `var(--text-main)`. Active →
+`var(--text-main)` text and a `2px solid var(--primary)` indicator. A product
+with only one panel omits the tabs.
 
 ### Scroll area, section labels, setting cards
 * `.scroll-area { padding: 14px 16px; overflow-y: auto; flex: 1; }`
-* `.section-label`: `0.66rem`, weight 800, uppercase, `letter-spacing: .09em`,
-  `var(--text-muted)`, followed by a hairline rule (`::after`, flex 1).
+* `.section-label`: sentence case, `0.78rem`, weight 700, `var(--text-muted)`,
+  followed by a hairline rule (`::after`, flex 1, `var(--border)`). No
+  uppercase, no tracking.
 * `details.setting-card` / `.setting-card`: `var(--bg-panel)` fill,
   `1px solid var(--border)`, `border-radius: var(--radius)`,
   `box-shadow: var(--shadow-sm)`, 12 px gap between cards; summary
-  `.card-header-inner` `0.83rem` weight 700 with an icon; open cards get a
+  `.card-header-inner` `0.85rem` weight 700 with an icon; open cards get a
   3 px `var(--primary)` left border.
-* Form controls inside cards: label above or beside, `0.8rem` weight 600;
-  inputs / selects `var(--input-bg)` fill, `1px solid var(--border-control)`,
+* Form controls inside cards: label above or beside, `0.8rem` weight 600.
+  Inputs / selects `var(--input-bg)` fill, `1px solid var(--border-control)`,
   `border-radius: var(--radius-control)`, `padding: 7px 10px`, focus ring
   `0 0 0 3px var(--primary-light)` with `border-color: var(--primary)`.
+* **A control that is off stays readable.** Its label and hint keep
+  `var(--text-main)` and `var(--text-muted)`; only a control that is
+  unavailable (for example a setting that needs another one turned on) is
+  dimmed, and it says why in its hint.
 * Switches use the `.switch` + `.slider-switch` pattern (track
   `var(--track-bg)`, on = `var(--primary)`).
 
 ### Footer actions (`.footer-actions`)
 `padding: 12px 16px; gap: 8px; border-top: 1px solid var(--border);
-box-shadow: 0 -2px 12px rgba(0,0,0,.07)`. A secondary button
-(`.btn-sec`: `var(--bg-panel)`, border, `var(--text-main)`) sized to content,
-then the primary call to action (`.btn-main`: `var(--primary-fill)` fill (hover `var(--primary-fill-hover)`), white,
-weight 700, `flex: 1`, 44 px tall, `border-radius: var(--radius-control)`) with
-an icon. The primary action is the one that produces paper: *Export Vector PDF*
-or *Print PDF*.
+background: var(--bg-panel)`. No shadow. A secondary button (`.btn-sec`:
+`var(--bg-panel)`, `1px solid var(--border-control)`, `var(--text-main)`) sized
+to content, then the primary call to action (`.btn-main`:
+`var(--primary-fill)` fill, hover `var(--primary-fill-hover)`, white, weight
+700, `flex: 1`, 44 px tall, `border-radius: var(--radius-control)`) with an
+icon. The primary action is the one that produces paper, and it is always
+named **Export PDF** (see §5).
 
 ### Preview toolbar (`.preview-toolbar`)
 `var(--bg-panel)`, bottom border, `var(--shadow-sm)`, `padding: 10px 20px 10px
 68px`, `min-height: 65px` (so the 40 px toggle at `top: 12px` is centred even
 when a product shows no page tabs), flex row, page tabs centred, tool cluster
-on the right. The row has
-`flex-wrap: wrap; gap: 10px 16px` so that, when a wide sidebar leaves the
-preview narrow, the tool cluster drops to a second row instead of running off
-the screen; `.page-btn` is `white-space: nowrap`.
+on the right. The row has `flex-wrap: wrap; gap: 10px 16px` so that, when a
+wide sidebar leaves the preview narrow, the tool cluster drops to a second row
+instead of running off the screen; `.page-btn` is `white-space: nowrap`.
 * `.page-tabs` / `.page-btn`: segmented control on `var(--input-bg)` with a
-  border, `border-radius: 10px`, buttons `padding: 8px 16px`, `0.85rem`,
-  weight 600, icon + label; active = panel fill + border + primary text.
+  border, `border-radius: var(--radius-control)`, buttons `padding: 8px 14px`,
+  `0.85rem`, weight 600, icon + label; active = panel fill + border + primary
+  text.
 * `.quick-toggle`: 32 px tall bordered button, primary-coloured icon + label,
   `aria-pressed`; off state is muted.
 * `.zoom-controls` (where the app has zoom): separated by a left border;
@@ -223,7 +256,8 @@ the screen; `.page-btn` is `white-space: nowrap`.
 
 ### Viewport and paper
 `.viewport`: `var(--bg-app)` background, `padding: 60px`, content centred.
-Paper: white, `var(--shadow-paper)`, no border radius.
+Paper: white, `var(--shadow-paper)`, no border radius. The paper is the only
+element on the table that casts a shadow.
 
 ## 4. Print colour
 
@@ -242,10 +276,15 @@ that reaches 4.5:1 on white stays readable when the colour is gone.
   `#9ca3af` or `#777`.
 * **Paper colours are fixed**: the sheet stays white in dark mode, so text on
   it uses literal paper colours, not shell tokens such as `--text-muted` or
-  `--primary`, which turn pale in dark mode.
+  `--primary`, which turn pale in dark mode. The shell's ink teal
+  (`#0d6e6e`) is a screen colour and never appears on the paper as text.
 
 ## 5. Copy
 
 UK English throughout (*colour*, *centre*, *organise*). Sentence case for
-labels and buttons (*Export Vector PDF* and other product names excepted);
-UPPERCASE only for section labels and pills.
+labels and buttons, product names excepted. UPPERCASE only for the wordmark and
+pills. Action names stay the same wherever they appear.
+
+* The primary action that produces the PDF is **Export PDF** in all three
+  products. Printing is what the teacher does with the file afterwards.
+* Secondary actions name what they do: *Regenerate*, *New puzzles*, *Undo*.

@@ -28,9 +28,9 @@ carry the identity.
    from a 1 px rule. Only the paper lifts off the table (`--shadow-paper`).
 3. **The print rule carries over.** The brand band ends in a 2 px ink rule,
    the same rule a printed title sits on.
-4. **The title is set like the print titles.** The wordmark uses the display
-   voice from the sheet (bold capitals sheared 12°), so the app and its paper
-   read as one product.
+4. **The wordmark is set like the Band 6 writing coach.** It is heavy italic
+   capitals in Inter 900, the same face and style as that app's header. The
+   print titles on the sheet keep their 12° shear, so the paper is unchanged.
 5. **A legible face for a school audience.** The UI is set in Atkinson
    Hyperlegible Next, whose letterforms separate 1, l and I, and 0 and O.
    Worksheets are full of those characters. The paper keeps whatever typeface
@@ -69,7 +69,7 @@ redefine these to different values.
     --primary-fill-hover: #095757;
     --brand-rule: #14201e;        /* the print rule under the brand band */
 
-    --sidebar-width: 420px;
+    --sidebar-width: 480px;
     --radius: 8px;           /* cards, panels */
     --radius-control: 6px;   /* buttons, inputs, selects */
     --shadow-sm: 0 1px 2px rgba(20, 32, 30, .08);
@@ -123,8 +123,9 @@ redefine these to different values.
   button in the brand band, persisted with the app's other settings. The
   printed sheet / preview paper stays white in dark mode.
 * **UI typeface**: Atkinson Hyperlegible Next (Google Fonts, weights 400–800),
-  fallback `system-ui, sans-serif`. The paper keeps the typeface the teacher
-  picks, and its own print fonts. Icons: Font Awesome 6.4.0 from cdnjs.
+  fallback `system-ui, sans-serif`. The wordmark is the one display element,
+  set in Inter 900 italic (Google Fonts, `Inter:ital,wght@1,900`). The paper
+  keeps the typeface the teacher picks, and its own print fonts. Icons: Font Awesome 6.4.0 from cdnjs.
 * **Favicon + `theme-color`**: inline SVG data-URI favicon, a `#0d6e6e`
   rounded square (`rx="7"` on a 32 × 32 viewBox) with a white glyph for the
   product; `<meta name="theme-color" content="#0d6e6e">`.
@@ -148,7 +149,7 @@ redefine these to different values.
 
 * `body` is a full-height flex row: `aside` then `main`. Only the sidebar
   scroll area and the viewport scroll; the page itself never scrolls.
-* **Sidebar** width `var(--sidebar-width)` (default 420 px; resizable 300–650 px
+* **Sidebar** width `var(--sidebar-width)` (default 480 px; resizable 300–650 px
   where the app supports a resize handle). Background `var(--bg-panel)`,
   `border-right: 1px solid var(--border)`. No drop shadow.
 * **Sidebar toggle** (`.toggle-sidebar`): 40 × 40, `var(--radius-control)`,
@@ -167,10 +168,12 @@ redefine these to different values.
   (the print rule), `padding: 14px 16px 14px 20px`, **one row** at the default
   sidebar width: brand on the left, actions on the right (`flex-wrap: wrap`
   only as a fallback for a narrowed sidebar).
-* `h1`: `var(--text-main)`, `1rem`, gap 8 px. The name sits in
-  `.brand-name`: weight 800, uppercase, `letter-spacing: .02em`,
-  `display: inline-block; transform: skewX(-12deg)`. The skew applies to the
-  name only, never to the icon. The shear is the print display voice.
+* `h1`: `var(--text-main)`, `1.5rem` (24 px, the Band 6 header's size), weight
+  900, `line-height: 1`, gap 8 px. The name sits in `.brand-name`: Inter 900,
+  true italic, uppercase, `letter-spacing: -0.025em`. The italic is the face's
+  own, not a skew, and the icon is never italic. The name holds one row beside
+  the actions only at the default 480 px sidebar. puzzle-suite is the tightest
+  case, because its pro pill takes 66 px; at 420 px the actions wrap below it.
 * `.brand-icon` 32 × 32, `var(--text-main)` fill, `var(--radius-control)`,
   glyph in `var(--bg-panel)`.
 * `.brand-actions button`: **32 × 32**, `var(--radius-control)`, transparent,

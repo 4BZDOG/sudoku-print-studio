@@ -6,7 +6,7 @@
   <title>Sudoku Print Studio &ndash; Printable A4 &amp; Letter Puzzles</title>
   <meta name="description" content="Free printable Sudoku generator for classrooms: unique puzzles at four difficulty levels, back-to-back solutions, teacher answer keys, A4 and US Letter." />
   <meta name="theme-color" content="#0d6e6e" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&amp;family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,900&amp;display=swap" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d6e6e'/%3E%3Cpath d='M11 5v22M21 5v22M5 11h22M5 21h22' stroke='white' stroke-width='2'/%3E%3C/svg%3E" />
   <style id="pageRuleStyle">
@@ -38,7 +38,7 @@
     --primary-fill-hover: #095757;
     --brand-rule: #14201e;        /* the print rule under the brand band */
 
-    --sidebar-width: 420px;
+    --sidebar-width: 480px;
     --radius: 8px;           /* cards, panels */
     --radius-control: 6px;   /* buttons, inputs, selects */
     --shadow-sm: 0 1px 2px rgba(20, 32, 30, .08);
@@ -169,7 +169,7 @@
     justify-content: space-between;
     gap: 10px;
     row-gap: 10px;
-    flex-wrap: wrap;          /* fallback only: one row at the default 420 px */
+    flex-wrap: wrap;          /* fallback only: one row at the default 480 px */
     background: var(--bg-panel);
 }
 
@@ -177,8 +177,9 @@
     margin: 0;
     min-width: 0;
     white-space: nowrap;
-    font-size: 1rem;
-    font-weight: 800;
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
     color: var(--text-main);
     display: flex;
     align-items: center;
@@ -186,9 +187,11 @@
 }
 .brand-name {
     display: inline-block;
-    text-transform: uppercase;   /* the print display voice: bold capitals, sheared */
-    letter-spacing: 0.01em;
-    transform: skewX(-12deg);
+    font-family: 'Inter', sans-serif;   /* the wordmark's own face: heavy italic capitals */
+    font-style: italic;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.025em;
 }
 
 .brand .brand-icon {

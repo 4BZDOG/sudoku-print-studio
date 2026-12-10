@@ -69,7 +69,7 @@ redefine these to different values.
     --primary-fill-hover: #095757;
     --brand-rule: #14201e;        /* the print rule under the brand band */
 
-    --sidebar-width: 420px;
+    --sidebar-width: 480px;
     --radius: 8px;           /* cards, panels */
     --radius-control: 6px;   /* buttons, inputs, selects */
     --shadow-sm: 0 1px 2px rgba(20, 32, 30, .08);
@@ -149,7 +149,7 @@ redefine these to different values.
 
 * `body` is a full-height flex row: `aside` then `main`. Only the sidebar
   scroll area and the viewport scroll; the page itself never scrolls.
-* **Sidebar** width `var(--sidebar-width)` (default 420 px; resizable 300–650 px
+* **Sidebar** width `var(--sidebar-width)` (default 480 px; resizable 300–650 px
   where the app supports a resize handle). Background `var(--bg-panel)`,
   `border-right: 1px solid var(--border)`. No drop shadow.
 * **Sidebar toggle** (`.toggle-sidebar`): 40 × 40, `var(--radius-control)`,
@@ -168,12 +168,12 @@ redefine these to different values.
   (the print rule), `padding: 14px 16px 14px 20px`, **one row** at the default
   sidebar width: brand on the left, actions on the right (`flex-wrap: wrap`
   only as a fallback for a narrowed sidebar).
-* `h1`: `var(--text-main)`, `1rem`, weight 900, `line-height: 1`, gap 8 px.
-  The name sits in `.brand-name`: Inter 900, true italic, uppercase,
-  `letter-spacing: -0.025em`. The italic is the face's own, not a skew, and the
-  icon is never italic. `1rem` is the largest size that keeps one row beside
-  the actions at the default 420 px sidebar. puzzle-suite is the tightest case,
-  because its pro pill takes 66 px.
+* `h1`: `var(--text-main)`, `1.5rem` (24 px, the Band 6 header's size), weight
+  900, `line-height: 1`, gap 8 px. The name sits in `.brand-name`: Inter 900,
+  true italic, uppercase, `letter-spacing: -0.025em`. The italic is the face's
+  own, not a skew, and the icon is never italic. The name holds one row beside
+  the actions only at the default 480 px sidebar. puzzle-suite is the tightest
+  case, because its pro pill takes 66 px; at 420 px the actions wrap below it.
 * `.brand-icon` 32 × 32, `var(--text-main)` fill, `var(--radius-control)`,
   glyph in `var(--bg-panel)`.
 * `.brand-actions button`: **32 × 32**, `var(--radius-control)`, transparent,

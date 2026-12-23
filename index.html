@@ -385,8 +385,25 @@
       transition: border-color 0.15s, box-shadow 0.15s;
     }
 
+    /* One custom chevron for every select, 12 px in from the edge, with room for
+       it (padding-right 32 px), so the native arrow no longer sits flush on the
+       border. Same rule as maths-suite and puzzle-suite (DESIGN.md §3). */
+    :root {
+      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2346544f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+    [data-theme="dark"] {
+      --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23b5c4c0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+
     aside select {
       cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 32px;
+      background-image: var(--select-chevron);
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 10px 6px;
     }
 
     aside select:focus,

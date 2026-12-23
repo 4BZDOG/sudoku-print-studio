@@ -705,7 +705,7 @@
     background: rgba(0, 0, 0, 0.03);
 }
 
-    .preview-tools {
+    .toolbar-tools {
       grid-column: 3;
       justify-self: end;
       display: flex;
@@ -803,12 +803,22 @@
 }
 
       .page-tabs,
-      .preview-tools {
+      .toolbar-tools {
         grid-column: 1;
       }
 
-      .preview-tools {
+      .toolbar-tools {
         justify-self: end;
+      }
+    }
+
+    /* On screens 900 px wide or less the tool cluster wraps its own buttons as
+       well as the row, so at 320 px the two buttons drop to two rows instead of
+       running past the screen (DESIGN.md, preview toolbar). */
+    @media (max-width: 900px) {
+      .toolbar-tools {
+        flex-wrap: wrap;
+        row-gap: 8px;
       }
     }
 
@@ -1714,7 +1724,7 @@
         </button>
         <span class="brand-actions-sep" aria-hidden="true"></span>
         <button type="button" id="btn-reset" class="brand-action--danger" title="Reset saved settings" aria-label="Reset saved settings">
-          <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -1859,7 +1869,7 @@
         <button type="button" class="page-btn" id="navBottomBtn"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>Bottom</button>
       </nav>
 
-      <div class="preview-tools" role="group" aria-label="Preview options">
+      <div class="toolbar-tools" role="group" aria-label="Preview options">
         <button type="button" class="quick-toggle" id="togglePreviewBtn" aria-pressed="false">
           <i class="fa-solid fa-eye" aria-hidden="true"></i><span class="quick-toggle-label">Show answers</span>
         </button>

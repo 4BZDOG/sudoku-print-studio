@@ -180,7 +180,8 @@ redefine these to different values.
   `var(--text-muted)` icon; hover → `var(--text-main)` icon, `var(--hover-bg)`
   fill. Order: *product pill (optional)*, dark mode, save, load,
   `.brand-actions-sep` (`var(--border)`), reset (`.brand-action--danger`). A
-  product without save/load omits them; reset is always last.
+  product without save/load omits them; reset is always last, and its icon is
+  `fa-trash-can`, not a turning arrow, which reads as Undo.
 * Focus-visible is a 2 px `var(--primary)` outline, offset 2 px. The reset
   button's hover / focus is `var(--danger)` icon on `rgba(180, 35, 24, .08)`.
 * An optional status / upgrade pill sits first in the actions: 24 px tall,
@@ -242,6 +243,9 @@ when a product shows no page tabs), flex row, page tabs centred, tool cluster
 on the right. The row has `flex-wrap: wrap; gap: 10px 16px` so that, when a
 wide sidebar leaves the preview narrow, the tool cluster drops to a second row
 instead of running off the screen; `.page-btn` is `white-space: nowrap`.
+On screens 900 px wide or less the tool cluster (`.toolbar-tools`) wraps too,
+`flex-wrap: wrap; row-gap: 8px`, so its buttons drop to a second row. Without it
+the zoom group runs off a phone.
 * `.page-tabs` / `.page-btn`: segmented control on `var(--input-bg)` with a
   border, `border-radius: var(--radius-control)`, buttons `padding: 8px 14px`,
   `0.85rem`, weight 600, icon + label; active = panel fill + border + primary

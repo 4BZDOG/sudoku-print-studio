@@ -30,6 +30,7 @@ const TITLES = {
   T4: 'Interaction',
   T5: 'Console / page errors',
   T6: 'Paper rule (pageRuleStyle)',
+  T7: 'Sidebar (focus, drawer, layout)',
 };
 
 const checks = [];
@@ -68,8 +69,8 @@ async function waitIdle(page, timeout = 900000) {
   );
 }
 
-async function openApp(browser, label) {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+async function openApp(browser, label, size = { width: 1280, height: 900 }) {
+  const ctx = await browser.newContext({ viewport: size });
   const page = await ctx.newPage();
   page.setDefaultTimeout(120000);
   page.on('pageerror', (e) => consoleErrors.push({ scenario: label, kind: 'pageerror', text: e.message }));
@@ -541,6 +542,93 @@ async function testT6(browser) {
   }
 }
 
+/* ---------------- T7: sidebar (focus, drawer, layout) ---------------- */
+
+async function testT7(browser) {
+  const T = 'T7';
+
+  // Desktop: a closed sidebar is off-screen, so its controls must not take focus.
+  await scenario(T, 'desktop closed', async () => {
+    const { ctx, page } = await openApp(browser, `${T}-desktop`, { width: 1440, height: 900 });
+    try {
+      await page.click('#sidebarToggle');
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(() => {
+        const aside = document.querySelector('aside');
+        const els = [...aside.querySelectorAll('button, input, select, textarea, a[href]')].filter((e) => !e.disabled);
+        let took = 0;
+        for (const e of els) {
+          e.focus();
+          if (document.activeElement === e) took++;
+        }
+        return { total: els.length, took };
+      });
+      record(T, 'closed desktop sidebar takes no keyboard focus', r.took === 0, `${r.took} of ${r.total} controls took focus`);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  // Phone: the drawer is an overlay, so Escape closes it and the menu button reports it.
+  await scenario(T, 'phone escape', async () => {
+    const { ctx, page } = await openApp(browser, `${T}-phone`, { width: 390, height: 844 });
+    try {
+      await page.click('#sidebarToggle');
+      await page.waitForTimeout(350);
+      const opened = await page.evaluate(() => !document.body.classList.contains('sidebar-closed'));
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(350);
+      const st = await page.evaluate(() => ({
+        closed: document.body.classList.contains('sidebar-closed'),
+        expanded: document.getElementById('sidebarToggle').getAttribute('aria-expanded'),
+      }));
+      record(T, 'phone: menu button opens the drawer', opened, '');
+      record(T, 'phone: Escape closes the open drawer', st.closed, `closed=${st.closed}`);
+      record(T, 'phone: menu button reports aria-expanded="false" after Escape', st.expanded === 'false', `aria-expanded=${st.expanded}`);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  // Sideways phone: the settings list keeps usable height beside the fixed brand and tabs.
+  await scenario(T, 'sideways', async () => {
+    const { ctx, page } = await openApp(browser, `${T}-sideways`, { width: 844, height: 390 });
+    try {
+      await page.click('#sidebarToggle');
+      await page.waitForTimeout(350);
+      const h = await page.evaluate(() => Math.round(document.querySelector('.scroll-area').getBoundingClientRect().height));
+      record(T, 'sideways phone (844x390): settings list has at least 150 px', h >= 150, `scroll-area=${h}px`);
+    } finally {
+      await ctx.close();
+    }
+  });
+
+  // Tablet drawer: nothing inside it runs past the drawer's right edge.
+  await scenario(T, 'tablet', async () => {
+    const { ctx, page } = await openApp(browser, `${T}-tablet`, { width: 820, height: 1180 });
+    try {
+      await page.click('#sidebarToggle');
+      await page.waitForTimeout(350);
+      const clipped = await page.evaluate(() => {
+        const aside = document.querySelector('aside');
+        const ar = aside.getBoundingClientRect();
+        const out = [];
+        for (const e of aside.querySelectorAll('*')) {
+          const cs = getComputedStyle(e);
+          if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+          const r = e.getBoundingClientRect();
+          if (r.width === 0) continue;
+          if (r.right > ar.right + 1) out.push(`${e.id || e.tagName} +${Math.round(r.right - ar.right)}px`);
+        }
+        return out;
+      });
+      record(T, 'tablet drawer (820 px): no control runs past the drawer edge', clipped.length === 0, clipped.slice(0, 4).join('; '));
+    } finally {
+      await ctx.close();
+    }
+  });
+}
+
 /* ---------------- main ---------------- */
 
 (async () => {
@@ -553,6 +641,7 @@ async function testT6(browser) {
     await testT3(browser);
     await testT4(browser);
     await testT6(browser);
+    await testT7(browser);
     testT5(); // last, so it sees errors from every scenario above
   } finally {
     await browser.close();

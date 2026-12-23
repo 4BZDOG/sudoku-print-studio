@@ -3437,10 +3437,22 @@
       function setSidebarOpen(open) {
         document.body.classList.toggle("sidebar-closed", !open);
         sidebarToggle.setAttribute("aria-expanded", String(open));
+        // A closed sidebar is off-screen: inert keeps its controls out of the tab
+        // order and the accessibility tree at once, with no transition to wait for.
+        document.querySelector("aside").inert = !open;
       }
 
       sidebarToggle.addEventListener("click", () => {
         setSidebarOpen(document.body.classList.contains("sidebar-closed"));
+      });
+
+      // On a phone or tablet the drawer is an overlay: Escape closes it and returns
+      // focus to the menu button. On desktop the sidebar is a column, so Escape keeps it.
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !narrowMQ.matches) return;
+        if (document.body.classList.contains("sidebar-closed")) return;
+        setSidebarOpen(false);
+        sidebarToggle.focus();
       });
 
       function setDarkMode(on, save) {

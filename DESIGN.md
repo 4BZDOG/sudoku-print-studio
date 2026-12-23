@@ -244,8 +244,9 @@ on the right. The row has `flex-wrap: wrap; gap: 10px 16px` so that, when a
 wide sidebar leaves the preview narrow, the tool cluster drops to a second row
 instead of running off the screen; `.page-btn` is `white-space: nowrap`.
 On screens 900 px wide or less the tool cluster (`.toolbar-tools`) wraps too,
-`flex-wrap: wrap; row-gap: 8px`, so its buttons drop to a second row. Without it
-the zoom group runs off a phone.
+`flex-wrap: wrap; justify-content: center; row-gap: 8px`, so its buttons drop to a
+second row and sit centred there. Without it the zoom group runs off a phone. There the zoom group also drops its left divider
+(`border-left: 0`), so a wrapped zoom row has no stray line.
 * `.page-tabs` / `.page-btn`: segmented control on `var(--input-bg)` with a
   border, `border-radius: var(--radius-control)`, buttons `padding: 8px 14px`,
   `0.85rem`, weight 600, icon + label; active = panel fill + border + primary

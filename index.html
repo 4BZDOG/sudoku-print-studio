@@ -813,11 +813,12 @@
     }
 
     /* On screens 900 px wide or less the tool cluster wraps its own buttons as
-       well as the row, so at 320 px the two buttons drop to two rows instead of
-       running past the screen (DESIGN.md, preview toolbar). */
+       well as the row, so at 320 px the two buttons drop to two rows, centred,
+       instead of running past the screen (DESIGN.md, preview toolbar). */
     @media (max-width: 900px) {
       .toolbar-tools {
         flex-wrap: wrap;
+        justify-content: center;
         row-gap: 8px;
       }
     }

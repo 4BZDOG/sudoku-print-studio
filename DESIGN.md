@@ -208,10 +208,15 @@ with only one panel omits the tabs.
   `1px solid var(--border)`, `border-radius: var(--radius)`,
   `box-shadow: var(--shadow-sm)`, 12 px gap between cards; summary
   `.card-header-inner` `0.85rem` weight 700 with an icon; open cards get a
-  3 px `var(--primary)` left border.
+  3 px `var(--primary)` accent along the left edge as an inset box-shadow
+  (`inset 3px 0 0`), not a border, so it follows the rounded corners. The
+  open summary is transparent so the accent runs unbroken.
 * Form controls inside cards: label above or beside, `0.8rem` weight 600.
   Inputs / selects `var(--input-bg)` fill, `1px solid var(--border-control)`,
-  `border-radius: var(--radius-control)`, `padding: 7px 10px`, focus ring
+  `border-radius: var(--radius-control)`, `padding: 7px 10px`. Selects use
+  `appearance: none` with one custom chevron (`--select-chevron`), 12 px from
+  the right edge, and `padding-right: 32px`. Ticks and radios take
+  `accent-color: var(--primary-fill)`, never the browser blue. Focus ring
   `0 0 0 3px var(--primary-light)` with `border-color: var(--primary)`.
 * **A control that is off stays readable.** Its label and hint keep
   `var(--text-main)` and `var(--text-muted)`; only a control that is

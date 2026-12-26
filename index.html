@@ -1607,6 +1607,16 @@
     }
 
     /* ================= PRINT STYLES (ZERO OVERFLOW / ZERO BLANK PAGES) ================= */
+    .legal-link {
+      margin: 0;
+      text-align: center;
+      font-size: 0.8rem;
+    }
+
+    .legal-link a {
+      color: var(--text-muted, inherit);
+    }
+
     @media print {
       .workspace {
         display: block;
@@ -1853,6 +1863,8 @@
         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
         <div class="print-tip" id="printTip"></div>
       </div>
+
+      <p class="legal-link"><a href="legal/terms.html" target="_blank" rel="noopener">Terms of use</a></p>
     </div>
 
     <div class="footer-actions">

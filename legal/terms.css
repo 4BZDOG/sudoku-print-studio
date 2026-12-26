@@ -1,0 +1,15 @@
+/* Self-contained, so the terms page looks the same on any site it is copied to. */
+:root { --bg: #e6ebe9; --panel: #fff; --border: #c9d3d0; --text: #14201e; --muted: #46524f; --link: #0d6e6e; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--text); background: var(--bg); }
+a { color: var(--link); }
+.wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+header { background: var(--panel); border-bottom: 2px solid var(--text); }
+header .wrap { padding-block: 14px; }
+.wordmark { font-weight: 800; font-style: italic; text-transform: uppercase; color: var(--text); text-decoration: none; }
+main { padding-block: 32px 48px; }
+h1 { line-height: 1.2; margin: 0 0 12px; }
+h2 { font-size: 1.3rem; margin: 18px 0 10px; }
+.lead { font-size: 1.15rem; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 4px 24px 14px; margin-top: 24px; }
+mark { background: #ffe58a; color: #14201e; padding: 0 3px; }
